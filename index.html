@@ -2,11 +2,11 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#4f46e5">
-    <title>英会話 単語トレ Pro (NGSL 300)</title>
+    <title>英会話 単語トレ v1.1</title>
     <style>
         /* =========================================================
            1. デザイントークン & リセット
@@ -30,14 +30,16 @@
             --success: #10b981;
             --success-dark: #059669;
             --success-light: #ecfdf5;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
             --border: #e2e8f0;
             --radius-sm: 10px;
             --radius-md: 16px;
             --radius-lg: 22px;
             --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
             --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-            --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
-            --nav-height: 68px;
+            --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.14);
+            --nav-height: 66px;
         }
 
         * {
@@ -58,7 +60,7 @@
             touch-action: manipulation;
         }
 
-        button, input {
+        button, input, textarea {
             font-family: inherit;
         }
 
@@ -85,7 +87,7 @@
         }
 
         /* =========================================================
-           2. アプリシェル & ナビゲーション
+           2. アプリシェル & ボトムナビゲーション
            ========================================================= */
         .app-shell {
             width: 100%;
@@ -100,12 +102,12 @@
 
         .main-content {
             flex: 1;
-            padding: 18px 16px calc(var(--nav-height) + 28px);
+            padding: 16px 15px calc(var(--nav-height) + 28px);
             overflow-y: auto;
         }
 
         .main-content.no-nav {
-            padding-bottom: 24px;
+            padding-bottom: 20px;
             display: flex;
             flex-direction: column;
         }
@@ -117,7 +119,7 @@
             transform: translateX(-50%);
             width: 100%;
             max-width: 480px;
-            height: var(--nav-height);
+            height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(8px);
             border-top: 1px solid var(--border);
@@ -132,7 +134,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 3px;
             font-size: 11px;
             font-weight: 700;
             color: var(--text-muted);
@@ -150,18 +152,25 @@
         }
 
         /* =========================================================
-           3. 共通コンポーネント
+           3. 共通UIコンポーネント
            ========================================================= */
         .page-header {
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
+        }
+
+        .badge-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .page-title {
-            font-size: 22px;
+            font-size: 21px;
             font-weight: 800;
             letter-spacing: -0.02em;
             color: var(--text-main);
@@ -185,6 +194,7 @@
         }
 
         .badge-primary { background: var(--primary-light); color: var(--primary); }
+        .badge-version { background: var(--primary); color: #ffffff; letter-spacing: 0.02em; }
         .badge-danger { background: var(--danger-light); color: var(--danger); }
         .badge-muted { background: var(--bg-body); color: var(--text-sub); }
         .badge-success { background: var(--success-light); color: #047857; }
@@ -193,16 +203,16 @@
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 15px;
-            margin-bottom: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
         }
 
         .card-white {
             background: #ffffff;
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 15px;
-            margin-bottom: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
             box-shadow: var(--shadow-sm);
         }
 
@@ -215,10 +225,10 @@
             display: block;
         }
 
-        /* セグメントコントロール（スマホ幅での改行崩れを防止） */
+        /* セグメントコントロール（スマホ360px幅でも途中改行させない） */
         .segment-group {
             display: grid;
-            gap: 5px;
+            gap: 4px;
             background: var(--bg-body);
             padding: 4px;
             border-radius: 12px;
@@ -229,18 +239,20 @@
 
         .segment-btn {
             min-height: 44px;
-            padding: 8px 4px;
+            padding: 6px 2px;
             border-radius: 9px;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 700;
             color: var(--text-sub);
             text-align: center;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            line-height: 1.25;
+            line-height: 1.2;
         }
 
         .segment-btn.active {
@@ -252,15 +264,16 @@
         .segment-sub {
             font-size: 10px;
             font-weight: 600;
-            opacity: 0.8;
+            opacity: 0.85;
             margin-top: 2px;
+            white-space: nowrap;
         }
 
-        /* ボタンバリエーション（グラデーション・最小高44px以上） */
+        /* ボタン類 */
         .btn {
             width: 100%;
             min-height: 46px;
-            padding: 12px 16px;
+            padding: 11px 16px;
             border-radius: var(--radius-md);
             font-size: 15px;
             font-weight: 800;
@@ -303,14 +316,10 @@
             min-height: 44px;
             padding: 10px 14px;
         }
-        .btn-exclude:hover {
-            background: #f1f5f9;
-            color: var(--text-main);
-        }
 
         .btn-sm {
             width: auto;
-            min-height: 38px;
+            min-height: 36px;
             padding: 6px 12px;
             font-size: 12px;
             border-radius: 999px;
@@ -321,13 +330,13 @@
         .btn-split {
             justify-content: space-between;
             text-align: left;
-            padding: 15px 18px;
+            padding: 14px 16px;
         }
 
         .btn-subtext {
             font-size: 11px;
             font-weight: 500;
-            opacity: 0.9;
+            opacity: 0.92;
             margin-top: 2px;
             display: block;
         }
@@ -337,48 +346,23 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .stat-box {
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 11px 6px;
+            padding: 10px 6px;
             text-align: center;
         }
 
-        .stat-box.danger {
-            background: var(--danger-light);
-            border-color: var(--danger-border);
-        }
+        .stat-box.danger { background: var(--danger-light); border-color: var(--danger-border); }
+        .stat-box.primary { background: var(--primary-light); border-color: var(--primary-border); }
 
-        .stat-box.primary {
-            background: var(--primary-light);
-            border-color: var(--primary-border);
-        }
-
-        .stat-label {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-sub);
-        }
-
-        .stat-value {
-            font-size: 20px;
-            font-weight: 800;
-            margin-top: 2px;
-            font-variant-numeric: tabular-nums;
-            line-height: 1.2;
-        }
-
-        .stat-unit {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-left: 1px;
-        }
-
+        .stat-label { font-size: 11px; font-weight: 700; color: var(--text-sub); }
+        .stat-value { font-size: 19px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+        .stat-unit { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-left: 1px; }
         .stat-meta {
             display: inline-block;
             margin-top: 4px;
@@ -390,23 +374,20 @@
             border-radius: 999px;
         }
 
-        /* 検索バー */
-        .search-input {
+        /* 入力フォーム */
+        .search-input, .csv-textarea {
             width: 100%;
-            min-height: 44px;
-            padding: 10px 14px;
+            padding: 10px 12px;
             border: 1.5px solid var(--border);
             border-radius: 12px;
-            font-size: 14px;
+            font-size: 13.5px;
             background: var(--bg-card);
             color: var(--text-main);
-            margin-bottom: 12px;
             outline: none;
         }
-        .search-input:focus {
-            border-color: var(--primary);
-            background: #ffffff;
-        }
+        .search-input { min-height: 44px; margin-bottom: 12px; }
+        .csv-textarea { min-height: 88px; resize: vertical; margin-bottom: 8px; font-family: monospace; font-size: 12px; }
+        .search-input:focus, .csv-textarea:focus { border-color: var(--primary); background: #ffffff; }
 
         /* トグルスイッチ */
         .switch-row {
@@ -414,34 +395,17 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 6px 0;
+            padding: 4px 0;
         }
-        .switch {
-            position: relative;
-            width: 48px;
-            height: 28px;
-            flex-shrink: 0;
-        }
+        .switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider {
-            position: absolute;
-            inset: 0;
-            background: #cbd5e1;
-            border-radius: 999px;
-            transition: 0.2s;
-            cursor: pointer;
+            position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px;
+            transition: 0.2s; cursor: pointer;
         }
         .slider::before {
-            content: "";
-            position: absolute;
-            height: 22px;
-            width: 22px;
-            left: 3px;
-            bottom: 3px;
-            background: #ffffff;
-            border-radius: 50%;
-            transition: 0.2s;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            content: ""; position: absolute; height: 22px; width: 22px; left: 3px; bottom: 3px;
+            background: #ffffff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
         }
         .switch input:checked + .slider { background: var(--primary); }
         .switch input:checked + .slider::before { transform: translateX(20px); }
@@ -477,7 +441,7 @@
             background: var(--bg-body);
             border-radius: 999px;
             overflow: hidden;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .progress-fill {
@@ -489,11 +453,11 @@
 
         .flashcard {
             flex: 1;
-            min-height: 340px;
+            min-height: 320px;
             background: var(--bg-card);
             border: 1.5px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 20px 16px;
+            padding: 18px 15px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -503,12 +467,12 @@
 
         .q-section {
             text-align: center;
-            padding-bottom: 16px;
+            padding-bottom: 14px;
             border-bottom: 1px dashed var(--border);
         }
 
         .q-text {
-            font-size: 25px;
+            font-size: 24px;
             font-weight: 800;
             color: var(--text-main);
             margin-top: 8px;
@@ -523,8 +487,8 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding-top: 14px;
-            animation: fadeIn 0.2s ease-out;
+            padding-top: 12px;
+            animation: fadeIn 0.18s ease-out;
         }
 
         .pos-badge-lg {
@@ -536,11 +500,11 @@
             background: var(--primary-light);
             color: var(--primary);
             border: 1px solid var(--primary-border);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .a-main-text {
-            font-size: 30px;
+            font-size: 29px;
             font-weight: 800;
             color: var(--primary);
             line-height: 1.2;
@@ -553,7 +517,7 @@
             background: #ffffff;
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
-            padding: 12px;
+            padding: 11px 12px;
             text-align: left;
             margin-top: 12px;
         }
@@ -565,18 +529,8 @@
             gap: 8px;
         }
 
-        .example-en {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-main);
-            line-height: 1.45;
-        }
-
-        .example-ja {
-            font-size: 12px;
-            color: var(--text-sub);
-            margin-top: 4px;
-        }
+        .example-en { font-size: 13.5px; font-weight: 700; color: var(--text-main); line-height: 1.45; }
+        .example-ja { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
 
         .placeholder-box {
             flex: 1;
@@ -585,10 +539,11 @@
             align-items: center;
             justify-content: center;
             color: var(--text-muted);
-            padding: 24px 0;
+            padding: 20px 0;
             font-size: 13px;
             font-weight: 600;
             gap: 6px;
+            text-align: center;
         }
 
         .judge-grid {
@@ -603,7 +558,7 @@
             border: 2px solid var(--danger-border);
             flex-direction: column;
             gap: 2px;
-            padding: 12px 8px;
+            padding: 11px 8px;
         }
 
         .btn-correct {
@@ -612,54 +567,24 @@
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
             flex-direction: column;
             gap: 2px;
-            padding: 12px 8px;
+            padding: 11px 8px;
         }
 
         /* =========================================================
            5. カレンダー（ヒートマップ）
            ========================================================= */
-        .cal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-        }
-
-        .cal-month-title {
-            font-size: 16px;
-            font-weight: 800;
-        }
-
+        .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .cal-month-title { font-size: 16px; font-weight: 800; }
         .cal-weekdays {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            text-align: center;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            margin-bottom: 6px;
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;
         }
-
-        .cal-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 5px;
-        }
-
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
         .cal-cell {
-            aspect-ratio: 1 / 1.08;
-            border-radius: 10px;
-            border: 1.5px solid transparent;
-            background: var(--bg-card);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-main);
+            aspect-ratio: 1 / 1.08; border-radius: 10px; border: 1.5px solid transparent;
+            background: var(--bg-card); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text-main);
         }
-
         .cal-cell.empty { background: transparent; cursor: default; }
         .cal-cell.heat-1 { background: #e0e7ff; color: #3730a3; }
         .cal-cell.heat-2 { background: #a5b4fc; color: #1e1b4b; }
@@ -668,109 +593,110 @@
         .cal-cell.today { border-color: var(--danger); }
         .cal-cell.selected { box-shadow: 0 0 0 2.5px var(--text-main); }
         .cal-badge { font-size: 9px; font-weight: 800; margin-top: 1px; }
-
         .heat-legend {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 5px;
-            margin-top: 10px;
-            font-size: 10px;
-            color: var(--text-sub);
+            display: flex; align-items: center; justify-content: flex-end; gap: 5px;
+            margin-top: 10px; font-size: 10px; color: var(--text-sub);
         }
         .legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 
         /* =========================================================
            6. 単語リスト行
            ========================================================= */
-        .word-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
+        .word-list { display: flex; flex-direction: column; gap: 8px; }
         .word-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 12px;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
         }
-
         .word-info { min-width: 0; flex: 1; }
         .word-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .word-en { font-size: 15px; font-weight: 800; color: var(--text-main); }
         .word-ja { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
         .word-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-
         .mini-btn {
-            min-width: 34px;
-            height: 34px;
-            padding: 0 8px;
-            border-radius: 9px;
-            font-size: 11px;
-            font-weight: 700;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            color: var(--text-sub);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            white-space: nowrap;
+            min-width: 34px; height: 34px; padding: 0 8px; border-radius: 9px;
+            font-size: 11px; font-weight: 700; background: #ffffff; border: 1px solid var(--border);
+            color: var(--text-sub); display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
         }
-        .mini-btn-primary {
-            color: var(--primary);
-            border-color: var(--primary-border);
-            background: var(--primary-light);
-        }
-        .mini-btn-danger {
-            color: var(--danger);
-            border-color: var(--danger-border);
-            background: var(--danger-light);
-        }
+        .mini-btn-primary { color: var(--primary); border-color: var(--primary-border); background: var(--primary-light); }
+        .mini-btn-danger { color: var(--danger); border-color: var(--danger-border); background: var(--danger-light); }
 
         /* =========================================================
-           7. トースト（元に戻すボタン付き） & エラーバナー
+           7. パターンB: 画面最上部コンパクトトースト（2秒自動消去）
            ========================================================= */
         .toast {
             position: fixed;
-            bottom: 82px;
+            top: max(12px, env(safe-area-inset-top));
             left: 50%;
             transform: translateX(-50%);
-            background: #0f172a;
+            background: rgba(15, 23, 42, 0.94);
             color: #ffffff;
             font-size: 12.5px;
             font-weight: 700;
-            padding: 10px 14px;
-            border-radius: 14px;
+            padding: 8px 12px;
+            border-radius: 999px;
             box-shadow: var(--shadow-lg);
-            z-index: 120;
-            width: calc(100% - 32px);
-            max-width: 440px;
-            display: flex;
+            z-index: 150;
+            max-width: calc(100% - 28px);
+            display: inline-flex;
             align-items: center;
-            justify-content: space-between;
             gap: 10px;
-            animation: fadeIn 0.18s ease-out;
+            opacity: 1;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            pointer-events: auto;
         }
 
-        .toast.no-nav {
-            bottom: 24px;
+        .toast.fade-out {
+            opacity: 0;
+            transform: translate(-50%, -8px);
+            pointer-events: none;
+        }
+
+        .toast-msg {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 240px;
         }
 
         .toast-undo {
-            background: #4f46e5;
+            background: #6366f1;
             color: #ffffff;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
             font-weight: 800;
             white-space: nowrap;
             flex-shrink: 0;
         }
+
+        /* =========================================================
+           8. カスタム確認モーダル（alert/confirm不使用）
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(2px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 340px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.16s ease-out;
+        }
+
+        .modal-title { font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+        .modal-desc { font-size: 13px; color: var(--text-sub); line-height: 1.5; margin-bottom: 18px; }
+        .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
         .alert-banner {
             background: var(--danger-light);
@@ -781,6 +707,14 @@
             font-size: 12px;
             font-weight: 700;
             margin-bottom: 12px;
+        }
+
+        .version-footer {
+            text-align: center;
+            padding: 14px 8px 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.6;
         }
 
         @keyframes fadeIn {
@@ -802,7 +736,10 @@
             <section id="view-home">
                 <div class="page-header">
                     <div>
-                        <span class="badge badge-primary">NGSL 300 + カスタム</span>
+                        <div class="badge-row">
+                            <span class="badge badge-primary">NGSL 300 + カスタム</span>
+                            <span id="home-version-badge" class="badge badge-version">v1.1</span>
+                        </div>
                         <h1 class="page-title" style="margin-top:4px;">英会話 単語トレ</h1>
                     </div>
                     <button onclick="testSpeech()" class="btn btn-outline btn-sm" aria-label="音声テスト">
@@ -842,21 +779,21 @@
                     <div class="segment-group segment-3">
                         <button id="speed-0.6" class="segment-btn" onclick="setSpeed(0.6)">
                             <span>超ゆっくり</span>
-                            <span class="segment-sub">0.6x</span>
+                            <span class="segment-sub">(0.6x)</span>
                         </button>
                         <button id="speed-0.75" class="segment-btn" onclick="setSpeed(0.75)">
                             <span>ゆっくり</span>
-                            <span class="segment-sub">0.75x</span>
+                            <span class="segment-sub">(0.75x)</span>
                         </button>
                         <button id="speed-1" class="segment-btn" onclick="setSpeed(1.0)">
                             <span>標準</span>
-                            <span class="segment-sub">1.0x</span>
+                            <span class="segment-sub">(1.0x)</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- メイン・サブCTAボタン -->
-                <div style="display:flex; flex-direction:column; gap:12px;">
+                <!-- スタートCTAボタン -->
+                <div style="display:flex; flex-direction:column; gap:10px;">
                     <button id="btn-home-new" onclick="startNewSet()" class="btn btn-primary btn-split">
                         <div>
                             <div>新しい30問をスタート</div>
@@ -895,8 +832,8 @@
                         <div class="stat-value"><span id="cal-month-total">0</span><span class="stat-unit">問</span></div>
                     </div>
                     <div class="stat-box">
-                        <div class="stat-label">今月の完了</div>
-                        <div class="stat-value"><span id="cal-month-sets">0</span><span class="stat-unit">回</span></div>
+                        <div class="stat-label">累計学習日</div>
+                        <div class="stat-value"><span id="cal-total-days">0</span><span class="stat-unit">日</span></div>
                     </div>
                 </div>
 
@@ -945,39 +882,34 @@
                 </div>
             </section>
 
-            <!-- ==================== タブ3: 苦手一覧（案C: 除外済み管理を統合） ==================== -->
+            <!-- ==================== タブ3: 苦手・除外管理 ==================== -->
             <section id="view-weak" class="hidden">
                 <div class="page-header">
                     <div>
                         <h1 class="page-title">苦手・除外管理</h1>
-                        <p class="page-subtitle">既知の単語は除外して効率よく復習</p>
+                        <p class="page-subtitle">苦手単語の確認と既知単語の除外管理</p>
                     </div>
                 </div>
 
-                <!-- サブタブ切替 -->
                 <div class="segment-group segment-2" style="margin-bottom:12px;">
                     <button id="subtab-weak" class="segment-btn active" onclick="setListSubtab('weak')">苦手単語 (0)</button>
                     <button id="subtab-excluded" class="segment-btn" onclick="setListSubtab('excluded')">除外済み (0)</button>
                 </div>
 
-                <!-- 検索バー -->
                 <input id="list-search" type="search" class="search-input" placeholder="英単語・日本語訳・品詞で検索..." oninput="renderWeakOrExcluded()">
 
-                <!-- 苦手単語サブタブ用アクション -->
                 <div id="weak-action-bar" style="margin-bottom:12px;">
                     <button id="btn-weak-tab-start" onclick="startWeakSet()" class="btn btn-danger">
                         🔥 苦手単語30問をスタート
                     </button>
                 </div>
 
-                <!-- 除外済みサブタブ用アクション -->
                 <div id="excluded-action-bar" class="hidden" style="margin-bottom:12px;">
-                    <button id="btn-clear-all-excluded" onclick="confirmClearAllExcluded()" class="btn btn-outline" style="color:var(--primary); border-color:var(--primary-border);">
+                    <button id="btn-clear-all-excluded" onclick="promptClearAllExcluded()" class="btn btn-outline" style="color:var(--primary); border-color:var(--primary-border);">
                         ↺ 除外をすべて解除する
                     </button>
                 </div>
 
-                <!-- 一覧リスト -->
                 <div id="list-container" class="word-list"></div>
             </section>
 
@@ -986,7 +918,7 @@
                 <div class="page-header">
                     <div>
                         <h1 class="page-title">設定・データ管理</h1>
-                        <p class="page-subtitle">音声オプション・CSV拡張・バックアップ</p>
+                        <p class="page-subtitle">音声・CSV単語追加・JSONバックアップ</p>
                     </div>
                 </div>
 
@@ -995,7 +927,7 @@
                     <span class="section-label">音声オプション</span>
                     <div class="switch-row">
                         <div>
-                            <div style="font-size:14px; font-weight:700;">「英→日」で問題表示時に自動発音</div>
+                            <div style="font-size:13.5px; font-weight:700;">「英→日」の問題表示時に自動発音</div>
                             <div style="font-size:11px; color:var(--text-sub);">カード切替と同時に英語を読み上げます</div>
                         </div>
                         <label class="switch">
@@ -1005,48 +937,50 @@
                     </div>
                 </div>
 
-                <!-- CSVインポート -->
+                <!-- CSVインポート（ファイル選択＋テキスト貼り付け両対応） -->
                 <div class="card-white">
                     <span class="section-label">カスタム単語の追加（CSVインポート）</span>
-                    <p style="font-size:12px; color:var(--text-sub); margin-bottom:10px;">
-                        形式：<code>en,ja,pos,ex,exJa</code>（UTF-8・ヘッダー有無両対応・重複スキップ）
+                    <p style="font-size:11.5px; color:var(--text-sub); margin-bottom:8px;">
+                        形式：<code>英単語,日本語訳,品詞,例文,例文訳</code>（UTF-8・重複自動スキップ）
                     </p>
+                    <textarea id="csv-paste-input" class="csv-textarea" placeholder="例:&#10;appointment,（病院等の）予約,名詞,I have a dental appointment.,歯医者の予約があります。"></textarea>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                        <button onclick="downloadSampleCSV()" class="btn btn-outline btn-sm">📄 サンプルCSV</button>
-                        <button onclick="document.getElementById('csv-file-input').click()" class="btn btn-primary btn-sm">📥 CSVを読み込む</button>
-                        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCSVImport(event)">
+                        <button onclick="importCSVFromText()" class="btn btn-primary btn-sm">＋ テキストから追加</button>
+                        <button onclick="document.getElementById('csv-file-input').click()" class="btn btn-outline btn-sm">📁 CSVファイル選択</button>
+                        <button onclick="downloadSampleCSV()" class="btn btn-outline btn-sm">📄 サンプル</button>
+                        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCSVFileImport(event)">
                     </div>
-                    <div id="settings-vocab-count" style="font-size:12px; font-weight:700; color:var(--primary);"></div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                        <span id="settings-vocab-count" style="font-size:12px; font-weight:700; color:var(--primary);"></span>
+                        <button id="btn-delete-custom" onclick="promptDeleteCustomVocab()" class="mini-btn mini-btn-danger hidden">カスタム単語を全削除</button>
+                    </div>
                 </div>
 
                 <!-- JSONバックアップ / 復元 -->
                 <div class="card-white">
                     <span class="section-label">バックアップ・復元（JSON）</span>
-                    <p style="font-size:12px; color:var(--text-sub); margin-bottom:10px;">
-                        学習履歴・間違い回数・日別ログ・カスタム単語・除外リスト・設定をまとめて保存・復元できます。
+                    <p style="font-size:11.5px; color:var(--text-sub); margin-bottom:10px;">
+                        学習履歴・間違い回数・カレンダー・除外リスト・カスタム単語を保存・復元できます（旧形式バックアップにも対応）。
                     </p>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <button onclick="exportBackupJSON()" class="btn btn-outline" style="font-size:13px;">📤 バックアップ保存</button>
-                        <button onclick="document.getElementById('json-file-input').click()" class="btn btn-outline" style="font-size:13px;">📥 データ復元</button>
+                        <button onclick="exportBackupJSON()" class="btn btn-outline" style="font-size:13px;">📤 JSON保存</button>
+                        <button onclick="document.getElementById('json-file-input').click()" class="btn btn-outline" style="font-size:13px;">📥 JSON復元</button>
                         <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="handleJSONImport(event)">
                     </div>
                 </div>
 
-                <!-- リセット・初期化 -->
+                <!-- 履歴リセット -->
                 <div class="card" style="border-color:var(--danger-border); background:var(--danger-light);">
                     <span class="section-label" style="color:var(--danger);">データの初期化</span>
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <button onclick="confirmResetHistory()" class="btn btn-outline" style="font-size:13px; color:var(--danger); border-color:var(--danger-border);">
-                            学習履歴のリセット
-                        </button>
-                        <button onclick="confirmClearAllExcluded()" class="btn btn-outline" style="font-size:13px; color:var(--text-main);">
-                            除外リストのみリセット
-                        </button>
-                        <button onclick="confirmResetAll()" class="btn btn-danger" style="font-size:13px;">
-                            全データ初期化
+                        <button onclick="promptResetHistory()" class="btn btn-danger" style="font-size:13.5px;">
+                            全学習履歴をリセット
                         </button>
                     </div>
                 </div>
+
+                <!-- バージョン・保存キー情報 -->
+                <div id="settings-version-footer" class="version-footer"></div>
             </section>
 
             <!-- ==================== 学習画面 ==================== -->
@@ -1084,7 +1018,7 @@
                         <span id="a-pos" class="pos-badge-lg">動詞</span>
                         <div id="a-main" class="a-main-text"></div>
                         <button onclick="event.stopPropagation(); speakCurrentWord();" class="btn btn-outline btn-sm">
-                            🔊 単語をもう一度聞く
+                            🔊 単語を再生
                         </button>
 
                         <div class="example-box" onclick="event.stopPropagation();">
@@ -1103,7 +1037,7 @@
                     </div>
                 </div>
 
-                <!-- アクションエリア -->
+                <!-- 下部アクションエリア（トーストが上部に移動したため常に快適に押せる） -->
                 <div style="margin-top:auto; display:flex; flex-direction:column; gap:10px;">
                     <button id="btn-reveal" onclick="revealAnswer()" class="btn btn-dark">
                         答えを見る
@@ -1120,7 +1054,6 @@
                         </button>
                     </div>
 
-                    <!-- 案C: 問題表示中・答え表示中の両方で常に押せる独立「除外」ボタン -->
                     <button onclick="excludeCurrentCard()" class="btn btn-exclude">
                         🚫 除外（もう出さない）
                     </button>
@@ -1132,7 +1065,7 @@
                 <div style="text-align:center; margin-bottom:16px;">
                     <div style="font-size:38px; margin-bottom:4px;">🎉</div>
                     <h2 class="page-title">セッション完了！</h2>
-                    <p id="res-subtitle" class="page-subtitle">カレンダーに記録されました</p>
+                    <p class="page-subtitle">カレンダーに記録されました</p>
                 </div>
 
                 <div class="stats-grid">
@@ -1152,7 +1085,7 @@
 
                 <div style="margin-bottom:14px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-                        <span class="section-label" style="margin:0;">今回間違えた単語（未除外）</span>
+                        <span class="section-label" style="margin:0;">今回間違えた単語</span>
                         <span id="res-wrong-badge" class="badge badge-danger">0語</span>
                     </div>
                     <div id="res-wrong-list" class="word-list" style="max-height:200px; overflow-y:auto;"></div>
@@ -1166,7 +1099,7 @@
                         今の30問をもう一度
                     </button>
                     <button onclick="startNewSet()" class="btn btn-primary">
-                        新しい30問
+                        新しい30問をスタート
                     </button>
                     <button onclick="switchTab('home')" class="btn btn-outline" style="border:none; color:var(--text-sub);">
                         ホームに戻る
@@ -1175,7 +1108,7 @@
             </section>
         </main>
 
-        <!-- ボトムナビゲーション（4タブ固定） -->
+        <!-- ボトムナビゲーション（4タブ） -->
         <nav id="bottom-nav" class="bottom-nav">
             <button id="nav-home" class="nav-item active" onclick="switchTab('home')">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -1187,7 +1120,7 @@
             </button>
             <button id="nav-weak" class="nav-item" onclick="switchTab('weak')">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                <span>苦手一覧</span>
+                <span>苦手・除外</span>
             </button>
             <button id="nav-settings" class="nav-item" onclick="switchTab('settings')">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -1196,15 +1129,33 @@
         </nav>
     </div>
 
-    <!-- トースト通知（元に戻すボタン対応） -->
-    <div id="toast" class="toast hidden">
-        <span id="toast-msg"></span>
+    <!-- パターンB: 画面最上部コンパクトトースト（2000ms自動フェードアウト） -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite">
+        <span id="toast-msg" class="toast-msg"></span>
         <button id="toast-undo-btn" class="toast-undo hidden">元に戻す</button>
+    </div>
+
+    <!-- カスタム確認モーダル -->
+    <div id="confirm-modal" class="modal-backdrop hidden" onclick="closeConfirmModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div id="modal-title" class="modal-title">確認</div>
+            <div id="modal-desc" class="modal-desc"></div>
+            <div class="modal-actions">
+                <button onclick="closeConfirmModal()" class="btn btn-outline" style="min-height:42px; font-size:13.5px;">キャンセル</button>
+                <button id="modal-ok-btn" class="btn btn-danger" style="min-height:42px; font-size:13.5px;">実行する</button>
+            </div>
+        </div>
     </div>
 
     <script>
         /* =========================================================
-           1. NGSLベース 日常英会話頻出300語データ（固定ID: ngsl_001〜ngsl_300）
+           1. 定数（バージョン・保存キー固定）
+           ========================================================= */
+        const APP_VERSION = 'v1.1';
+        const STORAGE_KEY = 'tango_kioku_app_state_v1';
+
+        /* =========================================================
+           2. 内蔵単語データ（NGSLベース日常英会話 300語・重複なし）
            ========================================================= */
         const BUILTIN_VOCAB = [
             {id:"ngsl_001",en:"be",ja:"〜である、いる",pos:"動詞",ex:"I am happy today.",exJa:"今日は嬉しいです。"},
@@ -1510,18 +1461,16 @@
         ];
 
         /* =========================================================
-           2. 状態管理 & localStorage 永続化
+           3. アプリ状態 & localStorage 永続化
            ========================================================= */
-        const STORAGE_KEY = 'daily_english_vocab_pro_v2';
-
         let state = {
             mode: 'ja-en',           // 'ja-en' | 'en-ja'
             speed: 0.75,             // 0.6 | 0.75 | 1.0
             autoSpeakEnJa: false,    // 英→日モード時に問題表示で自動発音するか
             wrongCounts: {},         // { [wordId]: number }
             seenIds: [],             // string[]
-            excludedIds: [],         // string[] (案C: 除外リスト)
-            dailyLogs: {},           // { "YYYY-MM-DD": { answered, correct, setsCompleted } }
+            excludedIds: [],         // string[]
+            dailyLog: {},            // { "YYYY-MM-DD": { answered, correct, setsCompleted } }
             customVocab: []          // { id, en, ja, pos, ex, exJa }[]
         };
 
@@ -1529,14 +1478,14 @@
         let session = {
             active: false,
             list: [],                // 出題対象リスト
-            index: 0,                // 現在のカード番号
+            index: 0,                // 現在の問題インデックス
             wrongList: [],           // 今回の間違いリスト
             correctCount: 0,
             excludedInSession: 0,    // 今回のセッション中に除外した数
             revealed: false
         };
 
-        // カレンダー・サブタブ状態
+        // カレンダー・一覧サブタブ・音声・元に戻す用状態
         let calState = {
             year: new Date().getFullYear(),
             month: new Date().getMonth(),
@@ -1544,9 +1493,10 @@
         };
         let listSubtab = 'weak';     // 'weak' | 'excluded'
         let preferredVoice = null;
-        let lastExcludedUndo = null; // 元に戻す用情報
+        let lastExcludedUndo = null;
+        let modalConfirmAction = null;
 
-        /** 全収録単語（内蔵 + カスタム） */
+        /** 全収録単語（内蔵300語 + カスタム） */
         function getAllVocab() {
             return [...BUILTIN_VOCAB, ...state.customVocab];
         }
@@ -1563,27 +1513,36 @@
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
-        /** localStorage 読み込み（旧フォーマット互換） */
+        /** localStorage から状態を読み込み（旧形式互換の安全補完付き） */
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
                 const p = JSON.parse(raw);
-                if (!p || typeof p !== 'object') return;
-                state.mode = p.mode === 'en-ja' ? 'en-ja' : 'ja-en';
-                state.speed = [0.6, 0.75, 1.0].includes(Number(p.speed)) ? Number(p.speed) : 0.75;
-                state.autoSpeakEnJa = Boolean(p.autoSpeakEnJa);
-                state.wrongCounts = p.wrongCounts && typeof p.wrongCounts === 'object' ? p.wrongCounts : {};
-                state.seenIds = Array.isArray(p.seenIds) ? p.seenIds.map(String) : [];
-                state.excludedIds = Array.isArray(p.excludedIds) ? p.excludedIds.map(String) : [];
-                state.dailyLogs = p.dailyLogs && typeof p.dailyLogs === 'object' ? p.dailyLogs : {};
-                state.customVocab = Array.isArray(p.customVocab) ? p.customVocab : [];
+                applyParsedState(p);
             } catch (err) {
                 console.error('loadState error:', err);
                 showToast('保存データの読み込みに失敗しました');
             }
         }
 
+        /** パース済みオブジェクトを安全に state へ反映（JSON復元と共通利用） */
+        function applyParsedState(p) {
+            if (!p || typeof p !== 'object') return;
+            state.mode = p.mode === 'en-ja' ? 'en-ja' : 'ja-en';
+            state.speed = [0.6, 0.75, 1.0].includes(Number(p.speed)) ? Number(p.speed) : 0.75;
+            state.autoSpeakEnJa = Boolean(p.autoSpeakEnJa);
+            state.wrongCounts = p.wrongCounts && typeof p.wrongCounts === 'object' ? p.wrongCounts : {};
+            state.seenIds = Array.isArray(p.seenIds) ? p.seenIds.map(String) : [];
+            state.excludedIds = Array.isArray(p.excludedIds) ? p.excludedIds.map(String) : [];
+            // 旧キー名 dailyLogs と現行 dailyLog の両方を安全に補完
+            const logs = (p.dailyLog && typeof p.dailyLog === 'object') ? p.dailyLog :
+                         (p.dailyLogs && typeof p.dailyLogs === 'object') ? p.dailyLogs : {};
+            state.dailyLog = logs;
+            state.customVocab = Array.isArray(p.customVocab) ? p.customVocab : [];
+        }
+
+        /** localStorage へ状態を保存 */
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1594,7 +1553,7 @@
         }
 
         /* =========================================================
-           3. 音声出力（Web Speech API: en-US優先）
+           4. 音声合成（Web Speech API: en-US優先）
            ========================================================= */
         function initVoices() {
             if (!('speechSynthesis' in window)) {
@@ -1629,7 +1588,7 @@
                 if (preferredVoice) u.voice = preferredVoice;
                 u.onerror = (e) => {
                     if (e.error !== 'interrupted' && e.error !== 'canceled') {
-                        showToast('音声の再生に失敗しました（メディア音量を確認）');
+                        showToast('音声再生に失敗しました（音量を確認）');
                     }
                 };
                 if (isTest) {
@@ -1657,7 +1616,7 @@
         }
 
         /* =========================================================
-           4. ナビゲーション & 画面切替
+           5. 画面遷移・ナビゲーション
            ========================================================= */
         function hideAllViews() {
             ['view-home', 'view-calendar', 'view-weak', 'view-settings', 'view-study', 'view-result']
@@ -1673,7 +1632,6 @@
 
             document.getElementById('main-container').classList.remove('no-nav');
             document.getElementById('bottom-nav').classList.remove('hidden');
-            document.getElementById('toast').classList.remove('no-nav');
 
             ['home', 'calendar', 'weak', 'settings'].forEach(t => {
                 document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
@@ -1687,7 +1645,7 @@
         }
 
         /* =========================================================
-           5. ホーム画面
+           6. ホーム画面
            ========================================================= */
         function setMode(mode) {
             state.mode = mode;
@@ -1701,6 +1659,7 @@
             renderHome();
         }
 
+        /** 間違い回数が1回以上かつ未除外の単語を、間違い回数が多い順で取得 */
         function getWeakWordsSorted() {
             const exSet = new Set(state.excludedIds);
             return getAllVocab()
@@ -1709,11 +1668,13 @@
         }
 
         function renderHome() {
+            document.getElementById('home-version-badge').textContent = APP_VERSION;
+
             const activeVocab = getActiveVocab();
             const exSet = new Set(state.excludedIds);
             const seenActiveCount = state.seenIds.filter(id => !exSet.has(id)).length;
             const weakWords = getWeakWordsSorted();
-            const todayLog = state.dailyLogs[getTodayKey()] || { answered: 0 };
+            const todayLog = state.dailyLog[getTodayKey()] || { answered: 0 };
 
             document.getElementById('home-seen').textContent = seenActiveCount;
             document.getElementById('home-active-total').textContent = `/${activeVocab.length}`;
@@ -1757,7 +1718,7 @@
         }
 
         /* =========================================================
-           6. 学習セッション & 案C「除外（もう出さない）」
+           7. 出題アルゴリズム & 学習セッション制御
            ========================================================= */
         function shuffle(arr) {
             const a = [...arr];
@@ -1768,10 +1729,11 @@
             return a;
         }
 
+        /** 新しい30問（未学習優先・除外済みは完全除外） */
         function startNewSet() {
             const active = getActiveVocab();
             if (active.length === 0) {
-                showToast('有効な単語がありません。「苦手一覧＞除外済み」で解除してください');
+                showToast('有効な単語がありません');
                 return;
             }
             const seenSet = new Set(state.seenIds);
@@ -1786,6 +1748,7 @@
             beginSession(selected);
         }
 
+        /** 苦手単語30問（間違い回数が多い順に最大30問） */
         function startWeakSet() {
             const weak = getWeakWordsSorted();
             if (weak.length === 0) {
@@ -1812,7 +1775,6 @@
             hideAllViews();
             document.getElementById('bottom-nav').classList.add('hidden');
             document.getElementById('main-container').classList.add('no-nav');
-            document.getElementById('toast').classList.add('no-nav');
             document.getElementById('view-study').classList.remove('hidden');
             renderCard();
         }
@@ -1825,7 +1787,7 @@
             state.mode = state.mode === 'ja-en' ? 'en-ja' : 'ja-en';
             saveState();
             renderCard();
-            showToast(state.mode === 'ja-en' ? '「日 → 英」に切り替えました' : '「英 → 日」に切り替えました');
+            showToast(state.mode === 'ja-en' ? '「日 → 英」に切替' : '「英 → 日」に切替');
         }
 
         function renderCard() {
@@ -1902,14 +1864,14 @@
             if (!state.seenIds.includes(item.id)) state.seenIds.push(item.id);
 
             const today = getTodayKey();
-            if (!state.dailyLogs[today]) {
-                state.dailyLogs[today] = { answered: 0, correct: 0, setsCompleted: 0 };
+            if (!state.dailyLog[today]) {
+                state.dailyLog[today] = { answered: 0, correct: 0, setsCompleted: 0 };
             }
-            state.dailyLogs[today].answered += 1;
+            state.dailyLog[today].answered += 1;
 
             if (isCorrect) {
                 session.correctCount += 1;
-                state.dailyLogs[today].correct += 1;
+                state.dailyLog[today].correct += 1;
             } else {
                 state.wrongCounts[item.id] = (state.wrongCounts[item.id] || 0) + 1;
                 session.wrongList.push(item);
@@ -1917,7 +1879,7 @@
 
             const isLast = session.index + 1 >= session.list.length;
             if (isLast && session.list.length >= 30) {
-                state.dailyLogs[today].setsCompleted += 1;
+                state.dailyLog[today].setsCompleted += 1;
             }
             saveState();
 
@@ -1929,7 +1891,7 @@
             }
         }
 
-        /** 案C: 学習中に現在の単語を即座に除外（解答数・間違い回数は加算しない） */
+        /** 学習中に現在の単語を除外し、画面最上部に2秒間の「元に戻す」トーストを表示 */
         function excludeCurrentCard() {
             const item = session.list[session.index];
             if (!item) return;
@@ -1941,13 +1903,10 @@
             const removedIndex = session.index;
             session.list.splice(removedIndex, 1);
             session.excludedInSession += 1;
-            // 今回の間違いリストからも外す
             session.wrongList = session.wrongList.filter(w => w.id !== item.id);
 
-            // 元に戻す情報を保持
-            lastExcludedUndo = { item, index: removedIndex, inSession: session.active };
-
-            showToast(`「${item.en}」を除外しました`, () => undoLastExclude(), 4500);
+            lastExcludedUndo = { item, index: removedIndex, inSession: true };
+            showToast(`「${item.en}」を除外しました`, () => undoLastExclude());
 
             if (session.list.length === 0 || session.index >= session.list.length) {
                 showResult();
@@ -1956,7 +1915,7 @@
             }
         }
 
-        /** 「元に戻す」操作で除外を即座に取り消す */
+        /** トーストの「元に戻す」押下時：除外を解除し、セッション中なら即座に再表示 */
         function undoLastExclude() {
             if (!lastExcludedUndo) return;
             const { item, index, inSession } = lastExcludedUndo;
@@ -1964,20 +1923,30 @@
             saveState();
 
             if (inSession && session.active) {
-                session.list.splice(Math.min(index, session.list.length), 0, item);
-                session.index = Math.min(index, session.list.length - 1);
+                const insertPos = Math.min(index, session.list.length);
+                session.list.splice(insertPos, 0, item);
+                session.index = insertPos;
                 session.excludedInSession = Math.max(0, session.excludedInSession - 1);
+                renderCard();
+            } else if (inSession && !session.active) {
+                // 最後の1問を除外して結果画面に移行した直後に戻した場合
+                session.active = true;
+                session.list.push(item);
+                session.index = session.list.length - 1;
+                session.excludedInSession = Math.max(0, session.excludedInSession - 1);
+                hideAllViews();
+                document.getElementById('view-study').classList.remove('hidden');
                 renderCard();
             } else {
                 renderWeakOrExcluded();
                 renderHome();
             }
             lastExcludedUndo = null;
-            showToast(`「${item.en}」を出題に戻しました`);
+            showToast(`「${item.en}」を戻しました`);
         }
 
         /* =========================================================
-           7. 結果画面
+           8. 結果画面
            ========================================================= */
         function showResult() {
             if ('speechSynthesis' in window) {
@@ -2047,18 +2016,18 @@
         }
 
         /* =========================================================
-           8. カレンダー（ヒートマップ・ストリーク）
+           9. カレンダータブ（ヒートマップ・ストリーク・累計学習日）
            ========================================================= */
         function calculateStreak() {
             let streak = 0;
             const d = new Date();
             const todayKey = getTodayKey();
-            if (!state.dailyLogs[todayKey] || state.dailyLogs[todayKey].answered === 0) {
+            if (!state.dailyLog[todayKey] || state.dailyLog[todayKey].answered === 0) {
                 d.setDate(d.getDate() - 1);
             }
             while (true) {
                 const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                if (state.dailyLogs[key] && state.dailyLogs[key].answered > 0) {
+                if (state.dailyLog[key] && state.dailyLog[key].answered > 0) {
                     streak++;
                     d.setDate(d.getDate() - 1);
                 } else {
@@ -2093,18 +2062,17 @@
             const todayKey = getTodayKey();
             document.getElementById('cal-month-label').textContent = `${y}年${m + 1}月`;
 
-            let monthTotal = 0, monthSets = 0;
+            let monthTotal = 0;
+            let totalDays = 0;
             const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
-            Object.entries(state.dailyLogs).forEach(([k, v]) => {
-                if (k.startsWith(prefix)) {
-                    monthTotal += v.answered || 0;
-                    monthSets += v.setsCompleted || 0;
-                }
+            Object.entries(state.dailyLog).forEach(([k, v]) => {
+                if ((v.answered || 0) > 0) totalDays++;
+                if (k.startsWith(prefix)) monthTotal += v.answered || 0;
             });
 
             document.getElementById('cal-streak').textContent = calculateStreak();
             document.getElementById('cal-month-total').textContent = monthTotal;
-            document.getElementById('cal-month-sets').textContent = monthSets;
+            document.getElementById('cal-total-days').textContent = totalDays;
 
             const firstDay = new Date(y, m, 1).getDay();
             const daysInMonth = new Date(y, m + 1, 0).getDate();
@@ -2113,7 +2081,7 @@
 
             for (let day = 1; day <= daysInMonth; day++) {
                 const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const log = state.dailyLogs[key];
+                const log = state.dailyLog[key];
                 const ans = log ? (log.answered || 0) : 0;
                 let heat = '';
                 if (ans >= 90) heat = 'heat-4';
@@ -2130,7 +2098,7 @@
             }
             document.getElementById('cal-grid').innerHTML = html;
 
-            const sel = state.dailyLogs[calState.selectedDate] || { answered: 0, correct: 0, setsCompleted: 0 };
+            const sel = state.dailyLog[calState.selectedDate] || { answered: 0, correct: 0, setsCompleted: 0 };
             const rate = sel.answered > 0 ? Math.round((sel.correct / sel.answered) * 100) : 0;
             document.getElementById('cal-detail-date').textContent = `${calState.selectedDate} の記録`;
             document.getElementById('cal-detail-sets').textContent = `${sel.setsCompleted || 0}セット完了`;
@@ -2140,7 +2108,7 @@
         }
 
         /* =========================================================
-           9. 苦手一覧・除外済み管理タブ
+           10. 苦手・除外管理タブ
            ========================================================= */
         function setListSubtab(tab) {
             listSubtab = tab;
@@ -2169,7 +2137,7 @@
             if (listSubtab === 'weak') {
                 const items = weakAll.filter(match);
                 if (items.length === 0) {
-                    container.innerHTML = `<div class="card" style="text-align:center; padding:30px 14px; color:var(--text-muted); font-size:13px; font-weight:700;">該当する苦手単語はありません</div>`;
+                    container.innerHTML = `<div class="card" style="text-align:center; padding:28px 14px; color:var(--text-muted); font-size:13px; font-weight:700;">該当する苦手単語はありません</div>`;
                     return;
                 }
                 container.innerHTML = items.map(w => `
@@ -2185,14 +2153,14 @@
                         <div class="word-actions">
                             <button onclick="speakEnglish('${escapeJs(w.en)}')" class="mini-btn" aria-label="発音">🔊</button>
                             <button onclick="excludeById('${escapeJs(w.id)}')" class="mini-btn mini-btn-danger">除外</button>
-                            <button onclick="clearSingleWeak('${escapeJs(w.id)}')" class="mini-btn" title="間違い回数を0に">↺</button>
+                            <button onclick="clearSingleWeak('${escapeJs(w.id)}')" class="mini-btn" title="間違い回数をリセット">↺</button>
                         </div>
                     </div>
                 `).join('');
             } else {
                 const items = excludedAll.filter(match);
                 if (items.length === 0) {
-                    container.innerHTML = `<div class="card" style="text-align:center; padding:30px 14px; color:var(--text-muted); font-size:13px; font-weight:700;">除外済みの単語はありません</div>`;
+                    container.innerHTML = `<div class="card" style="text-align:center; padding:28px 14px; color:var(--text-muted); font-size:13px; font-weight:700;">除外済みの単語はありません</div>`;
                     return;
                 }
                 container.innerHTML = items.map(w => `
@@ -2206,7 +2174,7 @@
                         </div>
                         <div class="word-actions">
                             <button onclick="speakEnglish('${escapeJs(w.en)}')" class="mini-btn" aria-label="発音">🔊</button>
-                            <button onclick="restoreById('${escapeJs(w.id)}')" class="mini-btn mini-btn-primary">出題に戻す</button>
+                            <button onclick="restoreById('${escapeJs(w.id)}')" class="mini-btn mini-btn-primary">復元</button>
                         </div>
                     </div>
                 `).join('');
@@ -2222,7 +2190,7 @@
             }
             lastExcludedUndo = { item: word, index: 0, inSession: false };
             renderWeakOrExcluded();
-            showToast(`「${word.en}」を除外しました`, () => undoLastExclude(), 4500);
+            showToast(`「${word.en}」を除外しました`, () => undoLastExclude());
         }
 
         function restoreById(id) {
@@ -2230,7 +2198,7 @@
             state.excludedIds = state.excludedIds.filter(x => x !== id);
             saveState();
             renderWeakOrExcluded();
-            if (word) showToast(`「${word.en}」を出題に戻しました`);
+            if (word) showToast(`「${word.en}」を復元しました`);
         }
 
         function clearSingleWeak(id) {
@@ -2240,33 +2208,36 @@
             showToast('間違い回数をリセットしました');
         }
 
-        function confirmClearAllExcluded() {
-            if (state.excludedIds.length === 0) {
-                showToast('除外済みの単語はありません');
-                return;
-            }
-            if (confirm(`除外済みの ${state.excludedIds.length} 語をすべて出題に戻しますか？`)) {
-                state.excludedIds = [];
-                saveState();
-                renderWeakOrExcluded();
-                renderSettings();
-                showToast('すべての除外を解除しました');
-            }
+        function promptClearAllExcluded() {
+            if (state.excludedIds.length === 0) return;
+            openConfirmModal(
+                '除外をすべて解除',
+                `除外済みの ${state.excludedIds.length} 語をすべて出題対象に戻しますか？`,
+                () => {
+                    state.excludedIds = [];
+                    saveState();
+                    renderWeakOrExcluded();
+                    showToast('すべての除外を解除しました');
+                }
+            );
         }
 
         /* =========================================================
-           10. 設定タブ（音声・CSV拡張・JSONバックアップ・初期化）
+           11. 設定タブ（CSV・JSON・リセット・バージョン表示）
            ========================================================= */
         function renderSettings() {
             document.getElementById('toggle-auto-speak').checked = state.autoSpeakEnJa;
             document.getElementById('settings-vocab-count').textContent =
-                `収録：${getAllVocab().length}語（内蔵${BUILTIN_VOCAB.length} + カスタム${state.customVocab.length} / 除外${state.excludedIds.length}）`;
+                `収録：${getAllVocab().length}語（内蔵${BUILTIN_VOCAB.length} + カスタム${state.customVocab.length}）`;
+            document.getElementById('btn-delete-custom').classList.toggle('hidden', state.customVocab.length === 0);
+            document.getElementById('settings-version-footer').innerHTML =
+                `英会話 単語トレ <strong>${APP_VERSION}</strong><br>保存キー: <code>${STORAGE_KEY}</code>`;
         }
 
         function toggleAutoSpeakEnJa(checked) {
             state.autoSpeakEnJa = Boolean(checked);
             saveState();
-            showToast(checked ? '「英→日」で自動発音をONにしました' : '「英→日」で自動発音をOFFにしました');
+            showToast(checked ? '「英→日」自動発音 ON' : '「英→日」自動発音 OFF');
         }
 
         function downloadSampleCSV() {
@@ -2277,54 +2248,69 @@
                 'figure out,理解する・解決する,句動詞,I will figure it out.,解決してみせるよ。'
             ].join('\n');
             downloadFile(sample, 'sample_vocab.csv', 'text/csv;charset=utf-8;');
-            showToast('サンプルCSVをダウンロードしました');
+            showToast('サンプルCSVを保存しました');
         }
 
-        function handleCSVImport(event) {
+        function importCSVFromText() {
+            const textarea = document.getElementById('csv-paste-input');
+            const text = (textarea.value || '').trim();
+            if (!text) {
+                showToast('CSVテキストを入力してください');
+                return;
+            }
+            const added = parseAndAddCSV(text);
+            if (added > 0) textarea.value = '';
+        }
+
+        function handleCSVFileImport(event) {
             const file = event.target.files[0];
             event.target.value = '';
             if (!file) return;
-
             const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const lines = String(e.target.result || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-                    if (lines.length === 0) throw new Error('Empty CSV');
-
-                    const existingSet = new Set(getAllVocab().map(w => w.en.toLowerCase()));
-                    let added = 0;
-
-                    lines.forEach((line, idx) => {
-                        const cols = parseCSVLine(line);
-                        if (cols.length < 2) return;
-                        if (idx === 0 && cols[0].toLowerCase() === 'en') return;
-
-                        const en = cols[0].trim();
-                        const ja = cols[1].trim();
-                        if (!en || !ja || existingSet.has(en.toLowerCase())) return;
-
-                        existingSet.add(en.toLowerCase());
-                        state.customVocab.push({
-                            id: `custom_${Date.now()}_${added}`,
-                            en,
-                            ja,
-                            pos: (cols[2] || 'その他').trim(),
-                            ex: (cols[3] || '').trim(),
-                            exJa: (cols[4] || '').trim()
-                        });
-                        added++;
-                    });
-
-                    saveState();
-                    renderSettings();
-                    showToast(added > 0 ? `${added}語を追加しました` : '新規に追加できる単語はありませんでした');
-                } catch (err) {
-                    console.error('CSV import error:', err);
-                    showToast('CSVの読み込みに失敗しました');
-                }
-            };
-            reader.onerror = () => showToast('ファイル読み込みエラー');
+            reader.onload = (e) => parseAndAddCSV(String(e.target.result || ''));
+            reader.onerror = () => showToast('CSVファイルの読み込みに失敗しました');
             reader.readAsText(file, 'UTF-8');
+        }
+
+        /** CSV文字列をパースしてカスタム単語へ追加（重複スキップ） */
+        function parseAndAddCSV(rawText) {
+            try {
+                const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                if (lines.length === 0) throw new Error('Empty CSV');
+
+                const existingSet = new Set(getAllVocab().map(w => w.en.toLowerCase()));
+                let added = 0;
+
+                lines.forEach((line, idx) => {
+                    const cols = parseCSVLine(line);
+                    if (cols.length < 2) return;
+                    if (idx === 0 && (cols[0].toLowerCase() === 'en' || cols[0] === '英単語')) return;
+
+                    const en = cols[0].trim();
+                    const ja = cols[1].trim();
+                    if (!en || !ja || existingSet.has(en.toLowerCase())) return;
+
+                    existingSet.add(en.toLowerCase());
+                    state.customVocab.push({
+                        id: `custom_${Date.now()}_${added}`,
+                        en,
+                        ja,
+                        pos: (cols[2] || 'その他').trim(),
+                        ex: (cols[3] || '').trim(),
+                        exJa: (cols[4] || '').trim()
+                    });
+                    added++;
+                });
+
+                saveState();
+                renderSettings();
+                showToast(added > 0 ? `${added}語を追加しました` : '新規追加できる単語がありませんでした');
+                return added;
+            } catch (err) {
+                console.error('CSV parse error:', err);
+                showToast('CSVの解析に失敗しました');
+                return 0;
+            }
         }
 
         function parseCSVLine(line) {
@@ -2340,9 +2326,22 @@
             return out;
         }
 
+        function promptDeleteCustomVocab() {
+            openConfirmModal(
+                'カスタム単語を削除',
+                `CSVで追加した ${state.customVocab.length} 語をすべて削除しますか？`,
+                () => {
+                    state.customVocab = [];
+                    saveState();
+                    renderSettings();
+                    showToast('カスタム単語を削除しました');
+                }
+            );
+        }
+
         function exportBackupJSON() {
             try {
-                downloadFile(JSON.stringify(state, null, 2), `vocab_backup_${getTodayKey()}.json`, 'application/json');
+                downloadFile(JSON.stringify(state, null, 2), `tango_backup_${getTodayKey()}.json`, 'application/json');
                 showToast('JSONバックアップを保存しました');
             } catch (err) {
                 console.error('JSON export error:', err);
@@ -2360,66 +2359,57 @@
                 try {
                     const p = JSON.parse(e.target.result);
                     if (!p || typeof p !== 'object') throw new Error('Invalid JSON');
-                    state.mode = p.mode === 'en-ja' ? 'en-ja' : 'ja-en';
-                    state.speed = [0.6, 0.75, 1.0].includes(Number(p.speed)) ? Number(p.speed) : 0.75;
-                    state.autoSpeakEnJa = Boolean(p.autoSpeakEnJa);
-                    state.wrongCounts = p.wrongCounts && typeof p.wrongCounts === 'object' ? p.wrongCounts : {};
-                    state.seenIds = Array.isArray(p.seenIds) ? p.seenIds.map(String) : [];
-                    // 旧フォーマット（excludedIdsなし）を安全に補完
-                    state.excludedIds = Array.isArray(p.excludedIds) ? p.excludedIds.map(String) : [];
-                    state.dailyLogs = p.dailyLogs && typeof p.dailyLogs === 'object' ? p.dailyLogs : {};
-                    state.customVocab = Array.isArray(p.customVocab) ? p.customVocab : [];
+                    applyParsedState(p);
                     saveState();
                     renderSettings();
                     showToast('データを復元しました');
                 } catch (err) {
                     console.error('JSON import error:', err);
-                    showToast('復元に失敗しました（JSON形式を確認）');
+                    showToast('JSONの復元に失敗しました');
                 }
             };
             reader.onerror = () => showToast('ファイル読み込みエラー');
             reader.readAsText(file, 'UTF-8');
         }
 
-        function confirmResetHistory() {
-            if (confirm('学習履歴（カレンダー・間違い回数・学習済み記録）をリセットしますか？除外リストとカスタム単語は残ります。')) {
-                state.wrongCounts = {};
-                state.seenIds = [];
-                state.dailyLogs = {};
-                saveState();
-                renderSettings();
-                showToast('学習履歴をリセットしました');
-            }
-        }
-
-        function confirmResetAll() {
-            if (confirm('学習履歴・除外リスト・カスタム単語をすべて削除し、初期状態に戻しますか？')) {
-                state.wrongCounts = {};
-                state.seenIds = [];
-                state.excludedIds = [];
-                state.dailyLogs = {};
-                state.customVocab = [];
-                saveState();
-                renderSettings();
-                showToast('全データを初期化しました');
-            }
+        function promptResetHistory() {
+            openConfirmModal(
+                '全学習履歴をリセット',
+                '学習済み記録・間違い回数・カレンダー履歴をすべてリセットしますか？（除外リストとカスタム単語は維持されます）',
+                () => {
+                    state.wrongCounts = {};
+                    state.seenIds = [];
+                    state.dailyLog = {};
+                    saveState();
+                    renderSettings();
+                    showToast('学習履歴をリセットしました');
+                }
+            );
         }
 
         /* =========================================================
-           11. ユーティリティ
+           12. トースト制御（画面最上部・2000ms自動フェードアウト） & モーダル
            ========================================================= */
         let toastTimer = null;
-        function showToast(msg, onUndo = null, duration = 2600) {
+        let toastHideTimer = null;
+
+        function showToast(msg, onUndo = null) {
             const toast = document.getElementById('toast');
             const msgEl = document.getElementById('toast-msg');
             const undoBtn = document.getElementById('toast-undo-btn');
+
+            // 連続操作時は既存タイマーをクリアして最新通知へ即差し替え
+            clearTimeout(toastTimer);
+            clearTimeout(toastHideTimer);
 
             msgEl.textContent = msg;
             if (typeof onUndo === 'function') {
                 undoBtn.classList.remove('hidden');
                 undoBtn.onclick = () => {
-                    toast.classList.add('hidden');
                     clearTimeout(toastTimer);
+                    clearTimeout(toastHideTimer);
+                    toast.classList.add('hidden');
+                    toast.classList.remove('fade-out');
                     onUndo();
                 };
             } else {
@@ -2427,9 +2417,33 @@
                 undoBtn.onclick = null;
             }
 
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), duration);
+            toast.classList.remove('hidden', 'fade-out');
+
+            // 2000ms後にフェードアウト開始し、完了後に完全非表示
+            toastTimer = setTimeout(() => {
+                toast.classList.add('fade-out');
+                toastHideTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('fade-out');
+                }, 220);
+            }, 2000);
+        }
+
+        function openConfirmModal(title, desc, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            modalConfirmAction = onConfirm;
+            document.getElementById('modal-ok-btn').onclick = () => {
+                const fn = modalConfirmAction;
+                closeConfirmModal();
+                if (typeof fn === 'function') fn();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            modalConfirmAction = null;
         }
 
         function downloadFile(content, filename, mime) {
@@ -2452,7 +2466,7 @@
         }
 
         /* =========================================================
-           12. 起動処理
+           13. 起動処理
            ========================================================= */
         window.onload = function() {
             loadState();
