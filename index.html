@@ -1,0 +1,2311 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#4f46e5">
+    <title>英会話 単語トレ Pro (NGSL 300)</title>
+    <style>
+        /* =========================================================
+           1. デザイントークン & リセット
+           ========================================================= */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-app: #ffffff;
+            --bg-card: #f8fafc;
+            --bg-muted: #e2e8f0;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-muted: #94a3b8;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #eef2ff;
+            --primary-border: #c7d2fe;
+            --danger: #e11d48;
+            --danger-hover: #be123c;
+            --danger-light: #fff1f2;
+            --danger-border: #fecdd3;
+            --success: #10b981;
+            --success-hover: #059669;
+            --success-light: #ecfdf5;
+            --border: #e2e8f0;
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+            --nav-height: 68px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+            transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================================
+           2. アプリシェル & ナビゲーション
+           ========================================================= */
+        .app-shell {
+            width: 100%;
+            max-width: 520px;
+            min-height: 100vh;
+            background: var(--bg-app);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px 18px calc(var(--nav-height) + 24px);
+            overflow-y: auto;
+        }
+
+        .main-content.no-nav {
+            padding-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 下部固定ナビゲーション */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 520px;
+            height: var(--nav-height);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            z-index: 40;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 6px 0;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            stroke-width: 2.1;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        /* =========================================================
+           3. 共通コンポーネント
+           ========================================================= */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .page-subtitle {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-primary {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .badge-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .badge-success {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .card-white {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* セグメントコントロール */
+        .segment-group {
+            display: grid;
+            gap: 6px;
+            background: var(--bg-body);
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .segment-2 { grid-template-columns: 1fr 1fr; }
+        .segment-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+        .segment-btn {
+            padding: 9px 6px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-sub);
+            text-align: center;
+        }
+
+        .segment-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ボタンバリエーション */
+        .btn {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
+        }
+        .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+
+        .btn-dark {
+            background: var(--text-main);
+            color: #ffffff;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1.5px solid var(--border);
+        }
+        .btn-outline:hover:not(:disabled) { background: var(--bg-card); }
+
+        .btn-sm {
+            width: auto;
+            padding: 7px 12px;
+            font-size: 12px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .btn-split {
+            justify-content: space-between;
+            text-align: left;
+            padding: 16px 18px;
+        }
+
+        .btn-subtext {
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0.88;
+            margin-top: 2px;
+            display: block;
+        }
+
+        /* 統計グリッド */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 10px;
+            text-align: center;
+        }
+
+        .stat-box.danger {
+            background: var(--danger-light);
+            border-color: var(--danger-border);
+        }
+
+        .stat-box.primary {
+            background: var(--primary-light);
+            border-color: var(--primary-border);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-sub);
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 800;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-unit {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
+
+        /* =========================================================
+           4. 学習画面（フラッシュカード）
+           ========================================================= */
+        .study-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-sub);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-body);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .flashcard {
+            flex: 1;
+            min-height: 370px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .q-section {
+            text-align: center;
+            padding-bottom: 18px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .q-text {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 8px;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+
+        .a-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 16px;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .pos-badge-lg {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            margin-bottom: 8px;
+        }
+
+        .a-main-text {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.2;
+            margin-bottom: 12px;
+            word-break: break-word;
+        }
+
+        .example-box {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            text-align: left;
+            margin-top: 12px;
+        }
+
+        .example-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .example-en {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.45;
+        }
+
+        .example-ja {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        .placeholder-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            padding: 28px 0;
+            font-size: 13px;
+            font-weight: 600;
+            gap: 8px;
+        }
+
+        .judge-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-wrong {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 2px solid var(--danger-border);
+            flex-direction: column;
+            gap: 2px;
+            padding: 14px 10px;
+        }
+
+        .btn-correct {
+            background: var(--success);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            flex-direction: column;
+            gap: 2px;
+            padding: 14px 10px;
+        }
+
+        .shortcut-hint {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        /* =========================================================
+           5. カレンダー（ヒートマップ）
+           ========================================================= */
+        .cal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .cal-month-title {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .cal-cell {
+            aspect-ratio: 1 / 1.08;
+            border-radius: 10px;
+            border: 1.5px solid transparent;
+            background: var(--bg-card);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .cal-cell.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        /* 4段階ヒートマップ */
+        .cal-cell.heat-1 { background: #e0e7ff; color: #3730a3; }
+        .cal-cell.heat-2 { background: #a5b4fc; color: #1e1b4b; }
+        .cal-cell.heat-3 { background: #6366f1; color: #ffffff; }
+        .cal-cell.heat-4 { background: #3730a3; color: #ffffff; }
+
+        .cal-cell.today {
+            border-color: var(--danger);
+        }
+
+        .cal-cell.selected {
+            box-shadow: 0 0 0 2.5px var(--text-main);
+        }
+
+        .cal-badge {
+            font-size: 9px;
+            font-weight: 800;
+            margin-top: 2px;
+            opacity: 0.9;
+        }
+
+        .heat-legend {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            margin-top: 10px;
+            font-size: 10px;
+            color: var(--text-sub);
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        /* =========================================================
+           6. リストアイテム（苦手一覧・リザルト）
+           ========================================================= */
+        .word-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .word-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 11px 12px;
+        }
+
+        .word-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .word-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .word-en {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .word-ja {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .word-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           7. モーダル & トースト
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 100;
+            animation: fadeIn 0.15s ease-out;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 360px;
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .modal-desc {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 82px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-main);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 999px;
+            box-shadow: var(--shadow-md);
+            z-index: 120;
+            max-width: 90%;
+            text-align: center;
+            pointer-events: none;
+            animation: fadeIn 0.18s ease-out;
+        }
+
+        .alert-banner {
+            background: var(--danger-light);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- メイン表示領域 -->
+        <main id="main-container" class="main-content">
+
+            <!-- 音声エラー通知バナー（非対応ブラウザ時のみ表示） -->
+            <div id="speech-warning" class="alert-banner hidden">
+                お使いのブラウザは音声読み上げ（Web Speech API）に非対応、または制限されています。Safari / Chromeの通常ブラウザで開くと音声が再生されます。
+            </div>
+
+            <!-- ==================== タブ1: ホーム ==================== -->
+            <section id="view-home">
+                <div class="page-header">
+                    <div>
+                        <span class="badge badge-primary">NGSL 300 + カスタム</span>
+                        <h1 class="page-title" style="margin-top:4px;">英会話 単語トレ</h1>
+                    </div>
+                    <button onclick="testSpeech()" class="btn btn-outline btn-sm" title="英語音声の再生テスト">
+                        🔊 音声テスト
+                    </button>
+                </div>
+
+                <!-- 学習サマリー -->
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">学習済み</div>
+                        <div class="stat-value"><span id="home-seen">0</span><span class="stat-unit" id="home-total">/300</span></div>
+                    </div>
+                    <div class="stat-box danger">
+                        <div class="stat-label" style="color:var(--danger);">苦手単語</div>
+                        <div class="stat-value" style="color:var(--danger);"><span id="home-weak">0</span><span class="stat-unit">語</span></div>
+                    </div>
+                    <div class="stat-box primary">
+                        <div class="stat-label" style="color:var(--primary);">今日の解答</div>
+                        <div class="stat-value" style="color:var(--primary);"><span id="home-today">0</span><span class="stat-unit">問</span></div>
+                    </div>
+                </div>
+
+                <!-- 出題・音声設定 -->
+                <div class="card-white">
+                    <span class="section-label">出題モード</span>
+                    <div class="segment-group segment-2" style="margin-bottom:8px;">
+                        <button id="mode-ja-en" class="segment-btn" onclick="setMode('ja-en')">日 → 英</button>
+                        <button id="mode-en-ja" class="segment-btn" onclick="setMode('en-ja')">英 → 日</button>
+                    </div>
+                    <p id="home-mode-desc" style="font-size:11px; color:var(--text-sub); margin-bottom:14px;">
+                        日本語を見て英語を答えます（答え表示時に自動で英語を発音）
+                    </p>
+
+                    <span class="section-label">発音スピード (en-US)</span>
+                    <div class="segment-group segment-3">
+                        <button id="speed-0.6" class="segment-btn" onclick="setSpeed(0.6)">超ゆっくり<br><span style="font-size:10px;">0.6x</span></button>
+                        <button id="speed-0.75" class="segment-btn" onclick="setSpeed(0.75)">ゆっくり<br><span style="font-size:10px;">0.75x</span></button>
+                        <button id="speed-1" class="segment-btn" onclick="setSpeed(1.0)">標準<br><span style="font-size:10px;">1.0x</span></button>
+                    </div>
+                </div>
+
+                <!-- 学習開始ボタン -->
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <button onclick="startNewSet()" class="btn btn-primary btn-split">
+                        <div>
+                            <div>新しい30問をスタート</div>
+                            <span class="btn-subtext">未学習の単語を優先して出題します</span>
+                        </div>
+                        <span style="font-size:20px;">→</span>
+                    </button>
+
+                    <button id="btn-home-weak" onclick="startWeakSet()" class="btn btn-danger btn-split">
+                        <div>
+                            <div>苦手単語30問をスタート</div>
+                            <span id="home-weak-sub" class="btn-subtext">間違い回数が多い順に出題</span>
+                        </div>
+                        <span style="font-size:20px;">🔥</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== タブ2: カレンダー ==================== -->
+            <section id="view-calendar" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">学習カレンダー</h1>
+                        <p class="page-subtitle">毎日の積み上げをヒートマップで確認</p>
+                    </div>
+                    <button onclick="jumpToToday()" class="btn btn-outline btn-sm">今月へ</button>
+                </div>
+
+                <!-- サマリーカード -->
+                <div class="stats-grid">
+                    <div class="stat-box primary">
+                        <div class="stat-label" style="color:var(--primary);">連続学習</div>
+                        <div class="stat-value" style="color:var(--primary);"><span id="cal-streak">0</span><span class="stat-unit">日</span></div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">今月の合計</div>
+                        <div class="stat-value"><span id="cal-month-total">0</span><span class="stat-unit">問</span></div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">累計解答</div>
+                        <div class="stat-value"><span id="cal-all-total">0</span><span class="stat-unit">問</span></div>
+                    </div>
+                </div>
+
+                <!-- 月間カレンダー本体 -->
+                <div class="card-white">
+                    <div class="cal-header">
+                        <button onclick="changeMonth(-1)" class="icon-btn" aria-label="前月">◀</button>
+                        <div id="cal-month-label" class="cal-month-title">2026年12月</div>
+                        <button onclick="changeMonth(1)" class="icon-btn" aria-label="翌月">▶</button>
+                    </div>
+                    <div class="cal-weekdays">
+                        <div style="color:var(--danger);">日</div>
+                        <div>月</div><div>火</div><div>水</div><div>木</div><div>金</div>
+                        <div style="color:var(--primary);">土</div>
+                    </div>
+                    <div id="cal-grid" class="cal-grid"></div>
+                    <div class="heat-legend">
+                        <span>少</span>
+                        <span class="legend-dot" style="background:var(--bg-card); border:1px solid var(--border);"></span>
+                        <span class="legend-dot" style="background:#e0e7ff;"></span>
+                        <span class="legend-dot" style="background:#a5b4fc;"></span>
+                        <span class="legend-dot" style="background:#6366f1;"></span>
+                        <span class="legend-dot" style="background:#3730a3;"></span>
+                        <span>多</span>
+                    </div>
+                </div>
+
+                <!-- 選択日の詳細 -->
+                <div class="card">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                        <span id="cal-detail-date" style="font-size:14px; font-weight:800;">日付を選択</span>
+                        <span id="cal-detail-sets" class="badge badge-primary">0セット完了</span>
+                    </div>
+                    <div class="stats-grid" style="margin-bottom:0;">
+                        <div class="stat-box" style="background:#fff;">
+                            <div class="stat-label">解答数</div>
+                            <div class="stat-value" style="font-size:18px;"><span id="cal-detail-ans">0</span><span class="stat-unit">問</span></div>
+                        </div>
+                        <div class="stat-box" style="background:#fff;">
+                            <div class="stat-label">正解数</div>
+                            <div class="stat-value" style="font-size:18px;"><span id="cal-detail-cor">0</span><span class="stat-unit">問</span></div>
+                        </div>
+                        <div class="stat-box" style="background:#fff;">
+                            <div class="stat-label">正答率</div>
+                            <div class="stat-value" style="font-size:18px;"><span id="cal-detail-rate">0</span><span class="stat-unit">%</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== タブ3: 苦手一覧 ==================== -->
+            <section id="view-weak" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">苦手単語一覧</h1>
+                        <p class="page-subtitle">間違い回数が多い順に表示（個別リセット可）</p>
+                    </div>
+                    <span id="weak-count-badge" class="badge badge-danger">0語</span>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <button id="btn-weak-tab-start" onclick="startWeakSet()" class="btn btn-danger">
+                        🔥 苦手単語から最大30問を解く
+                    </button>
+                </div>
+
+                <div id="weak-list-container" class="word-list"></div>
+            </section>
+
+            <!-- ==================== タブ4: 設定・データ管理 ==================== -->
+            <section id="view-settings" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">設定・データ管理</h1>
+                        <p class="page-subtitle">単語の拡張（CSV）とバックアップ（JSON）</p>
+                    </div>
+                </div>
+
+                <!-- CSVインポート -->
+                <div class="card-white">
+                    <span class="section-label">カスタム単語の追加（CSVインポート）</span>
+                    <p style="font-size:12px; color:var(--text-sub); margin-bottom:10px;">
+                        内蔵300語に加えて、ご自身の単語リストを追加できます。<br>
+                        形式：<code>en,ja,pos,exEn,exJa</code>（UTF-8 / 1行目ヘッダー可）
+                    </p>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                        <button onclick="downloadSampleCSV()" class="btn btn-outline btn-sm">📄 サンプルCSVを入手</button>
+                        <button onclick="document.getElementById('csv-file-input').click()" class="btn btn-primary btn-sm">📥 CSVを読み込む</button>
+                        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCSVImport(event)">
+                    </div>
+                    <div style="font-size:12px; font-weight:700; color:var(--primary);">
+                        現在の収録語数：<span id="settings-vocab-count">300語（内蔵300 + カスタム0）</span>
+                    </div>
+                </div>
+
+                <!-- JSONバックアップ / 復元 -->
+                <div class="card-white">
+                    <span class="section-label">学習データのバックアップ・復元（JSON）</span>
+                    <p style="font-size:12px; color:var(--text-sub); margin-bottom:10px;">
+                        機種変更や別ブラウザへの移行用に、カレンダー履歴・苦手回数・カスタム単語を丸ごと保存・復元できます。
+                    </p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button onclick="exportBackupJSON()" class="btn btn-outline" style="padding:11px; font-size:13px;">📤 バックアップ保存</button>
+                        <button onclick="document.getElementById('json-file-input').click()" class="btn btn-outline" style="padding:11px; font-size:13px;">📥 データ復元</button>
+                        <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="handleJSONImport(event)">
+                    </div>
+                </div>
+
+                <!-- 初期化 -->
+                <div class="card" style="border-color:var(--danger-border); background:var(--danger-light);">
+                    <span class="section-label" style="color:var(--danger);">データの初期化</span>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <button onclick="openConfirmModal('学習履歴（カレンダー・間違い回数）をすべて初期化しますか？カスタム単語は残ります。', resetHistoryOnly)" class="btn btn-outline" style="padding:11px; font-size:13px; color:var(--danger); border-color:var(--danger-border);">
+                            学習履歴のみリセット
+                        </button>
+                        <button onclick="openConfirmModal('学習履歴とカスタム単語をすべて削除し、初期状態に戻しますか？', resetAllData)" class="btn btn-danger" style="padding:11px; font-size:13px;">
+                            すべて初期化する
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 学習画面 ==================== -->
+            <section id="view-study" class="hidden" style="flex:1; display:flex; flex-direction:column;">
+                <div class="study-topbar">
+                    <button onclick="exitStudy()" class="icon-btn" aria-label="ホームへ戻る">✕</button>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button onclick="toggleStudyMode()" id="study-mode-pill" class="badge badge-primary" style="cursor:pointer; border:1px solid var(--primary-border);">日 → 英 ⇄</button>
+                        <span id="study-progress-text" style="font-size:14px; font-weight:800; font-variant-numeric:tabular-nums;">1 / 30</span>
+                    </div>
+                    <button onclick="testSpeech()" class="icon-btn" title="音声テスト" aria-label="音声テスト">🔊</button>
+                </div>
+
+                <div class="progress-track">
+                    <div id="study-progress-bar" class="progress-fill" style="width:3%;"></div>
+                </div>
+
+                <!-- フラッシュカード -->
+                <div id="flashcard" class="flashcard" onclick="handleCardClick()">
+                    <div class="q-section">
+                        <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                            <span id="q-label" class="section-label" style="margin:0;">日本語の意味</span>
+                            <span id="q-wrong-badge" class="badge badge-danger hidden">累計✕1</span>
+                        </div>
+                        <div id="q-text" class="q-text"></div>
+                        <div id="q-audio-wrap" class="hidden" style="margin-top:12px;">
+                            <button onclick="event.stopPropagation(); speakCurrentWord();" class="btn btn-outline btn-sm">
+                                🔊 単語を発音
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 解答エリア -->
+                    <div id="a-section" class="a-section hidden">
+                        <span id="a-pos" class="pos-badge-lg">動詞</span>
+                        <div id="a-main" class="a-main-text"></div>
+                        <button onclick="event.stopPropagation(); speakCurrentWord();" class="btn btn-outline btn-sm">
+                            🔊 単語をもう一度聞く
+                        </button>
+
+                        <div class="example-box" onclick="event.stopPropagation();">
+                            <div class="example-row">
+                                <div id="a-ex-en" class="example-en"></div>
+                                <button onclick="speakCurrentExample()" class="icon-btn" style="width:32px; height:32px; flex-shrink:0;" title="例文を聞く">🔊</button>
+                            </div>
+                            <div id="a-ex-ja" class="example-ja"></div>
+                        </div>
+                    </div>
+
+                    <!-- 解答前のヒント -->
+                    <div id="a-placeholder" class="placeholder-box">
+                        <span style="font-size:28px; opacity:0.5;">💡</span>
+                        <span>カードをタップ、または下のボタンで答えを表示</span>
+                    </div>
+                </div>
+
+                <!-- アクションボタン -->
+                <div style="margin-top:auto;">
+                    <button id="btn-reveal" onclick="revealAnswer()" class="btn btn-dark">
+                        答えを見る
+                    </button>
+                    <div id="judge-wrap" class="judge-grid hidden">
+                        <button onclick="judgeAnswer(false)" class="btn btn-wrong">
+                            <span style="font-size:16px;">✕ 間違えた</span>
+                            <span style="font-size:11px; font-weight:600; opacity:0.85;">苦手リストに記録</span>
+                        </button>
+                        <button onclick="judgeAnswer(true)" class="btn btn-correct">
+                            <span style="font-size:16px;">○ 覚えた</span>
+                            <span style="font-size:11px; font-weight:600; opacity:0.9;">次の問題へ</span>
+                        </button>
+                    </div>
+                    <div class="shortcut-hint">PCショートカット: Space(答え) / ←・1(間違えた) / →・2(覚えた) / R(発音)</div>
+                </div>
+            </section>
+
+            <!-- ==================== リザルト画面 ==================== -->
+            <section id="view-result" class="hidden">
+                <div style="text-align:center; margin-bottom:18px;">
+                    <div style="font-size:40px; margin-bottom:4px;">🎉</div>
+                    <h2 class="page-title">セッション完了！</h2>
+                    <p class="page-subtitle" id="result-sub">カレンダーに記録されました</p>
+                </div>
+
+                <div class="stats-grid" style="grid-template-columns:1fr 1fr;">
+                    <div class="stat-box">
+                        <div class="stat-label">正解数</div>
+                        <div class="stat-value" id="res-score">24 / 30</div>
+                    </div>
+                    <div class="stat-box primary">
+                        <div class="stat-label" style="color:var(--primary);">正答率</div>
+                        <div class="stat-value" style="color:var(--primary);" id="res-rate">80%</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                        <span class="section-label" style="margin:0;">今回間違えた単語</span>
+                        <span id="res-wrong-badge" class="badge badge-danger">0語</span>
+                    </div>
+                    <div id="res-wrong-list" class="word-list" style="max-height:220px; overflow-y:auto;"></div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <button id="btn-res-retry-wrong" onclick="retrySessionWrong()" class="btn btn-danger">
+                        間違えた単語だけ繰り返す
+                    </button>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <button onclick="retryCurrentSet()" class="btn btn-outline" style="font-size:13px;">今の30問をもう一度</button>
+                        <button onclick="startNewSet()" class="btn btn-primary" style="font-size:13px;">新しい30問へ進む</button>
+                    </div>
+                    <button onclick="switchTab('home')" class="btn btn-outline" style="border:none; color:var(--text-sub); font-size:14px;">
+                        ホームに戻る
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- 下部ナビゲーションバー -->
+        <nav id="bottom-nav" class="bottom-nav">
+            <button id="nav-home" class="nav-item active" onclick="switchTab('home')">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span>ホーム</span>
+            </button>
+            <button id="nav-calendar" class="nav-item" onclick="switchTab('calendar')">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>カレンダー</span>
+            </button>
+            <button id="nav-weak" class="nav-item" onclick="switchTab('weak')">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <span>苦手一覧</span>
+            </button>
+            <button id="nav-settings" class="nav-item" onclick="switchTab('settings')">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>設定</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 確認モーダル（alert/confirm代替） -->
+    <div id="confirm-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-title">確認</div>
+            <div id="confirm-modal-desc" class="modal-desc"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <button onclick="closeConfirmModal()" class="btn btn-outline" style="padding:11px; font-size:14px;">キャンセル</button>
+                <button id="confirm-modal-ok" class="btn btn-danger" style="padding:11px; font-size:14px;">実行する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        /* =========================================================
+           1. NGSLベース 日常英会話 最頻出300語データ
+           形式: [id, en, ja, pos, exEn, exJa] -> 起動時にオブジェクト化
+           ========================================================= */
+        const RAW_NGSL_300 = [
+            // --- 1-30: 超基本動詞 ---
+            [1,"be","〜である、いる","動詞","I am happy today.","今日は嬉しいです。"],
+            [2,"have","持っている、食べる","動詞","I have a dog.","犬を飼っています。"],
+            [3,"do","する、行う","動詞","What do you do?","お仕事は何ですか？"],
+            [4,"say","言う","動詞","What did you say?","何と言いましたか？"],
+            [5,"go","行く","動詞","Let's go to the park.","公園に行こう。"],
+            [6,"get","得る、着く、なる","動詞","I got a new phone.","新しいスマホを買ったよ。"],
+            [7,"make","作る、〜にする","動詞","I'll make some coffee.","コーヒーを淹れるね。"],
+            [8,"know","知っている","動詞","I don't know his name.","彼の名前は知りません。"],
+            [9,"think","思う、考える","動詞","I think it's a good idea.","いい考えだと思うよ。"],
+            [10,"take","取る、持っていく、かかる","動詞","It takes ten minutes.","10分かかります。"],
+            [11,"see","見る、会う、分かる","動詞","See you tomorrow!","また明日ね！"],
+            [12,"come","来る","動詞","Can you come here?","ここに来てくれる？"],
+            [13,"want","欲しい、〜したい","動詞","I want to eat sushi.","お寿司が食べたいな。"],
+            [14,"use","使う","動詞","May I use your pen?","ペンを使ってもいいですか？"],
+            [15,"find","見つける、分かる","動詞","I can't find my keys.","鍵が見つからないよ。"],
+            [16,"give","あげる、渡す","動詞","Please give me a call.","電話をくださいね。"],
+            [17,"tell","教える、話す","動詞","Tell me about your trip.","旅行の話をしてよ。"],
+            [18,"work","働く、うまくいく","動詞","I work from home.","在宅で働いています。"],
+            [19,"call","電話する、呼ぶ","動詞","I'll call you later.","後で電話するね。"],
+            [20,"try","試す、努力する","動詞","Let's try this cake.","このケーキを食べてみよう。"],
+            [21,"ask","尋ねる、頼む","動詞","Can I ask a question?","質問してもいいですか？"],
+            [22,"need","必要とする","動詞","I need some rest.","少し休憩が必要です。"],
+            [23,"feel","感じる、〜の気分だ","動詞","I feel much better now.","今はだいぶ気分がいいよ。"],
+            [24,"become","〜になる","動詞","It became very cold.","とても寒くなったね。"],
+            [25,"leave","出発する、置き忘れる","動詞","What time do we leave?","何時に出発する？"],
+            [26,"put","置く、入れる","動詞","Put it on the table.","テーブルの上に置いてね。"],
+            [27,"mean","意味する、本気で言う","動詞","What does this mean?","これはどういう意味ですか？"],
+            [28,"keep","保つ、持ち続ける","動詞","Keep the change.","お釣りは取っておいて。"],
+            [29,"let","〜させる、許す","動詞","Let me check my bag.","カバンを確認させて。"],
+            [30,"begin","始める、始まる","動詞","The movie begins at seven.","映画は7時に始まります。"],
+
+            // --- 31-60: 日常会話で必須の動詞 ---
+            [31,"seem","〜のように見える","動詞","You seem tired today.","今日は疲れているみたいだね。"],
+            [32,"help","助ける、手伝う","動詞","Can you help me?","手伝ってくれますか？"],
+            [33,"talk","話す、おしゃべりする","動詞","We need to talk.","少し話があるんだ。"],
+            [34,"turn","曲がる、回す、変わる","動詞","Turn left at the corner.","角を左に曲がってね。"],
+            [35,"start","始める、出発する","動詞","Let's start the game.","ゲームを始めよう。"],
+            [36,"show","見せる、案内する","動詞","Show me your photos.","写真を見せてよ。"],
+            [37,"hear","聞こえる、聞く","動詞","I can't hear you well.","よく聞こえないよ。"],
+            [38,"play","遊ぶ、演奏する、スポーツをする","動詞","Do you play tennis?","テニスをしますか？"],
+            [39,"run","走る、経営する","動詞","I run every morning.","毎朝走っています。"],
+            [40,"move","動く、引っ越す","動詞","We moved to Tokyo.","東京に引っ越しました。"],
+            [41,"live","住む、生きる","動詞","Where do you live?","どこに住んでいますか？"],
+            [42,"believe","信じる、思う","動詞","I can't believe it!","信じられない！"],
+            [43,"hold","持つ、握る、開催する","動詞","Hold on a second.","ちょっと待ってね。"],
+            [44,"bring","持ってくる、連れてくる","動詞","Bring your umbrella.","傘を持ってきてね。"],
+            [45,"happen","起こる、生じる","動詞","What happened to you?","どうしたの？何があったの？"],
+            [46,"write","書く","動詞","Write your name here.","ここに名前を書いてください。"],
+            [47,"sit","座る","動詞","Please sit down.","どうぞお座りください。"],
+            [48,"stand","立つ、我慢する","動詞","Let's stand in line.","列に並ぼう。"],
+            [49,"lose","失う、負ける、道に迷う","動詞","I lost my wallet.","財布をなくしちゃった。"],
+            [50,"pay","支払う","動詞","Can I pay by card?","カードで払えますか？"],
+            [51,"meet","会う、待ち合わせる","動詞","Nice to meet you.","はじめまして。"],
+            [52,"learn","学ぶ、知る","動詞","I'm learning English.","英語を学んでいます。"],
+            [53,"change","変える、変わる、着替える","動詞","I need to change my clothes.","着替える必要があるよ。"],
+            [54,"watch","（動くものを）見る","動詞","I watched a movie last night.","昨夜映画を見ました。"],
+            [55,"follow","ついていく、従う","動詞","Please follow me.","私についてきてください。"],
+            [56,"stop","止める、止まる、やめる","動詞","It stopped raining.","雨がやんだよ。"],
+            [57,"speak","話す（言語など）","動詞","Do you speak Japanese?","日本語を話しますか？"],
+            [58,"read","読む","動詞","I like to read books.","本を読むのが好きです。"],
+            [59,"spend","（時間・お金を）使う、過ごす","動詞","I spent two hours there.","そこで2時間過ごしたよ。"],
+            [60,"grow","成長する、育てる","動詞","My son grew so fast.","息子はすごく早く成長したよ。"],
+
+            // --- 61-90: 行動・コミュニケーション動詞 ---
+            [61,"open","開ける、開く","動詞","Open the window, please.","窓を開けてください。"],
+            [62,"walk","歩く、散歩する","動詞","I walk to the station.","駅まで歩いています。"],
+            [63,"win","勝つ、勝ち取る","動詞","Our team won the game!","私たちのチームが勝ったよ！"],
+            [64,"offer","申し出る、提供する","動詞","He offered me a ride.","彼が車で送ると言ってくれた。"],
+            [65,"remember","覚えている、思い出す","動詞","I remember that place.","その場所を覚えているよ。"],
+            [66,"love","愛する、大好きだ","動詞","I love this song.","この曲が大好きです。"],
+            [67,"buy","買う","動詞","I bought some apples.","リンゴをいくつか買ったよ。"],
+            [68,"wait","待つ","動詞","Wait for me!","待ってよ！"],
+            [69,"send","送る","動詞","I'll send you an email.","メールを送るね。"],
+            [70,"expect","期待する、予期する","動詞","I didn't expect that.","それは予想外だったよ。"],
+            [71,"stay","滞在する、〜のままでいる","動詞","I stayed home all day.","一日中家にいたよ。"],
+            [72,"fall","落ちる、転ぶ","動詞","Be careful not to fall.","転ばないように気をつけて。"],
+            [73,"cut","切る","動詞","I cut my hair yesterday.","昨日髪を切ったんだ。"],
+            [74,"reach","届く、到着する","動詞","I can't reach the top shelf.","一番上の棚に届かないよ。"],
+            [75,"eat","食べる","動詞","What did you eat?","何を食べたの？"],
+            [76,"drink","飲む","動詞","I drink coffee every day.","毎日コーヒーを飲みます。"],
+            [77,"sleep","眠る","動詞","Did you sleep well?","よく眠れましたか？"],
+            [78,"wake","目覚める、起こす","動詞","I woke up at six.","6時に起きました。"],
+            [79,"cook","料理する","動詞","I love to cook dinner.","夕食を作るのが好きです。"],
+            [80,"clean","掃除する、きれいにする","動詞","I need to clean my room.","部屋を掃除しないと。"],
+            [81,"wash","洗う","動詞","Wash your hands first.","まず手を洗ってね。"],
+            [82,"wear","着ている、身につけている","動詞","She is wearing a red coat.","彼女は赤いコートを着ている。"],
+            [83,"drive","運転する","動詞","Do you drive to work?","仕事は車通勤ですか？"],
+            [84,"ride","（自転車・電車等に）乗る","動詞","I ride a bike to school.","自転車で学校に行きます。"],
+            [85,"fly","飛ぶ、飛行機で行く","動詞","We flew to Okinawa.","沖縄へ飛行機で行きました。"],
+            [86,"visit","訪れる、遊びに行く","動詞","I visited my parents.","両親の家に遊びに行ったよ。"],
+            [87,"travel","旅行する","動詞","I want to travel abroad.","海外旅行がしたいな。"],
+            [88,"enjoy","楽しむ","動詞","Enjoy your meal!","召し上がれ！"],
+            [89,"hope","望む、〜だといいなと思う","動詞","I hope it's sunny tomorrow.","明日は晴れるといいな。"],
+            [90,"wish","願う","動詞","I wish you good luck.","幸運を祈っているよ。"],
+
+            // --- 91-120: 思考・判断・やり取りの動詞 ---
+            [91,"decide","決める、決心する","動詞","I decided to buy it.","それを買うことに決めたよ。"],
+            [92,"choose","選ぶ","動詞","Which one did you choose?","どれを選びましたか？"],
+            [93,"prefer","〜の方を好む","動詞","I prefer tea to coffee.","コーヒーより紅茶が好きです。"],
+            [94,"forget","忘れる","動詞","Don't forget your bag.","カバンを忘れないでね。"],
+            [95,"explain","説明する","動詞","Could you explain that?","それを説明してくれますか？"],
+            [96,"understand","理解する、分かる","動詞","I understand what you mean.","言いたいことは分かるよ。"],
+            [97,"agree","賛成する、同意する","動詞","I totally agree with you.","完全に賛成です。"],
+            [98,"promise","約束する","動詞","I promise I'll be there.","必ず行くって約束するよ。"],
+            [99,"prepare","準備する","動詞","Let's prepare for dinner.","夕食の準備をしよう。"],
+            [100,"suggest","提案する","動詞","What do you suggest?","何がおすすめですか？"],
+            [101,"recommend","おすすめする","動詞","I recommend this pasta.","このパスタがおすすめだよ。"],
+            [102,"invite","招待する、誘う","動詞","Thanks for inviting me.","誘ってくれてありがとう。"],
+            [103,"borrow","（無料で）借りる","動詞","Can I borrow your umbrella?","傘を借りてもいい？"],
+            [104,"lend","貸す","動詞","I can lend you my book.","私の本を貸せるよ。"],
+            [105,"share","共有する、分け合う","動詞","Let's share this dessert.","このデザートを分けよう。"],
+            [106,"save","節約する、貯める、保存する","動詞","I'm saving money for a trip.","旅行のために貯金してるんだ。"],
+            [107,"waste","無駄にする","動詞","Don't waste food.","食べ物を無駄にしないで。"],
+            [108,"fix","修理する、直す","動詞","Can you fix this chair?","この椅子を直せる？"],
+            [109,"break","壊す、壊れる、休憩する","動詞","I broke my glasses.","メガネを壊しちゃった。"],
+            [110,"check","確認する、チェックする","動詞","Let me check the time.","時間を確認させて。"],
+            [111,"cancel","キャンセルする、中止する","動詞","I had to cancel the plan.","予定をキャンセルしないとだった。"],
+            [112,"join","参加する、加わる","動詞","Would you like to join us?","一緒に参加しませんか？"],
+            [113,"miss","逃す、寂しく思う","動詞","I missed the last train.","終電を逃しちゃった。"],
+            [114,"catch","捕まえる、間に合う","動詞","I caught a cold.","風邪をひいてしまった。"],
+            [115,"carry","運ぶ、持ち歩く","動詞","I'll carry that heavy bag.","その重いカバンを持つよ。"],
+            [116,"push","押す","動詞","Push the door to open.","押してドアを開けてください。"],
+            [117,"pull","引く","動詞","Pull the handle gently.","取っ手を優しく引いてね。"],
+            [118,"smile","微笑む","動詞","She smiled at me.","彼女は私に微笑んでくれた。"],
+            [119,"laugh","声を出して笑う","動詞","We laughed so hard.","私たちすごく笑ったよ。"],
+            [120,"cry","泣く、叫ぶ","動詞","The baby started to cry.","赤ちゃんが泣き出したよ。"],
+
+            // --- 121-150: 日常の基本名詞（人・時間・場所） ---
+            [121,"time","時間、回数","名詞","What time is it now?","今何時ですか？"],
+            [122,"day","日、1日","名詞","Have a nice day!","良い一日を！"],
+            [123,"week","週","名詞","See you next week.","また来週ね。"],
+            [124,"month","月（期間）","名詞","I go there once a month.","月に1回そこへ行きます。"],
+            [125,"year","年","名詞","Happy New Year!","明けましておめでとう！"],
+            [126,"morning","朝","名詞","Good morning, everyone.","みなさん、おはよう。"],
+            [127,"afternoon","午後","名詞","I'm free this afternoon.","今日の午後は空いています。"],
+            [128,"evening","夕方、晩","名詞","Let's meet this evening.","今晩会いましょう。"],
+            [129,"night","夜","名詞","Good night, sleep tight.","おやすみ、よく寝てね。"],
+            [130,"weekend","週末","名詞","How was your weekend?","週末はどうでしたか？"],
+            [131,"family","家族","名詞","I love my family.","家族が大好きです。"],
+            [132,"friend","友達","名詞","He is my best friend.","彼は私の親友です。"],
+            [133,"people","人々、みんな","名詞","There are many people here.","ここは人が多いですね。"],
+            [134,"person","人（1人）","名詞","She is a very kind person.","彼女はとても親切な人です。"],
+            [135,"child","子ども","名詞","I have two children.","子どもが2人います。"],
+            [136,"parent","親","名詞","My parents live in Osaka.","両親は大阪に住んでいます。"],
+            [137,"home","家、家庭","名詞","I'm heading home now.","今から家に帰るところです。"],
+            [138,"house","家（建物）","名詞","They bought a big house.","彼らは大きな家を買った。"],
+            [139,"room","部屋、空間","名詞","This room is very bright.","この部屋はとても明るいね。"],
+            [140,"place","場所","名詞","This is my favorite place.","ここはお気に入りの場所です。"],
+            [141,"city","都市、市","名詞","Tokyo is a huge city.","東京は巨大な都市です。"],
+            [142,"town","町","名詞","I grew up in a small town.","小さな町で育ちました。"],
+            [143,"station","駅","名詞","Where is the nearest station?","一番近い駅はどこですか？"],
+            [144,"store","店、ストア","名詞","The store closes at nine.","その店は9時に閉まります。"],
+            [145,"restaurant","レストラン、飲食店","名詞","Let's find a good restaurant.","いいレストランを探そう。"],
+            [146,"hospital","病院","名詞","He went to the hospital.","彼は病院に行きました。"],
+            [147,"school","学校","名詞","I walk to school.","歩いて学校に行きます。"],
+            [148,"office","オフィス、事務所","名詞","I'm at the office now.","今オフィスにいます。"],
+            [149,"park","公園","名詞","Let's walk in the park.","公園を散歩しよう。"],
+            [150,"street","通り、道","名詞","Cross the street carefully.","気をつけて通りを渡ってね。"],
+
+            // --- 151-180: 日常の基本名詞（モノ・生活・抽象） ---
+            [151,"food","食べ物","名詞","What's your favorite food?","好きな食べ物は何ですか？"],
+            [152,"water","水","名詞","Can I have some water?","お水をいただけますか？"],
+            [153,"coffee","コーヒー","名詞","I need a cup of coffee.","コーヒーが1杯飲みたいな。"],
+            [154,"breakfast","朝食","名詞","I had toast for breakfast.","朝食にトーストを食べたよ。"],
+            [155,"lunch","昼食","名詞","Let's have lunch together.","一緒にランチを食べよう。"],
+            [156,"dinner","夕食","名詞","What's for dinner tonight?","今夜の夕食は何？"],
+            [157,"money","お金","名詞","I don't have enough money.","お金が足りません。"],
+            [158,"price","値段、価格","名詞","What's the price of this?","これの値段はいくらですか？"],
+            [159,"job","仕事、職業","名詞","Good job!","よくやったね！すごい！"],
+            [160,"plan","計画、予定","名詞","Do you have any plans?","何か予定はありますか？"],
+            [161,"schedule","スケジュール、予定表","名詞","Let me check my schedule.","予定を確認させてね。"],
+            [162,"idea","考え、アイデア","名詞","That's a great idea!","それは素晴らしい考えだね！"],
+            [163,"problem","問題、困りごと","名詞","No problem at all.","全然問題ないよ。"],
+            [164,"question","質問、問題","名詞","I have a quick question.","ちょっと質問があるんだけど。"],
+            [165,"answer","答え、返事","名詞","I don't know the answer.","答えが分かりません。"],
+            [166,"reason","理由","名詞","What's the reason?","理由は何ですか？"],
+            [167,"way","道、方法","名詞","This is the best way.","これが一番いい方法だよ。"],
+            [168,"thing","こと、もの","名詞","I have many things to do.","やることがたくさんあるよ。"],
+            [169,"life","生活、人生、命","名詞","Enjoy your life!","人生を楽しんでね！"],
+            [170,"world","世界","名詞","It's a small world.","世間は狭いね。"],
+            [171,"weather","天気","名詞","The weather is nice today.","今日はいい天気だね。"],
+            [172,"rain","雨","名詞","It looks like rain.","雨が降りそうだね。"],
+            [173,"sun","太陽","名詞","The sun is shining.","太陽が輝いているよ。"],
+            [174,"car","車","名詞","I go there by car.","車でそこへ行きます。"],
+            [175,"train","電車","名詞","The train is on time.","電車は時間通りです。"],
+            [176,"bus","バス","名詞","Let's take the bus.","バスに乗ろう。"],
+            [177,"phone","電話、スマホ","名詞","My phone battery is low.","スマホの充電が少ないよ。"],
+            [178,"book","本","名詞","This book is interesting.","この本は面白いよ。"],
+            [179,"music","音楽","名詞","I listen to music every day.","毎日音楽を聴きます。"],
+            [180,"movie","映画","名詞","Let's watch a movie.","映画を見よう。"],
+
+            // --- 181-210: 感情・状態・性質を表す形容詞 ---
+            [181,"good","良い、上手な","形容詞","That sounds good!","それいいね！"],
+            [182,"bad","悪い、ダメな","形容詞","That's too bad.","それは残念だね。"],
+            [183,"new","新しい","形容詞","I bought a new shirt.","新しいシャツを買ったよ。"],
+            [184,"old","古い、年老いた","形容詞","How old are you?","何歳ですか？"],
+            [185,"big","大きい","形容詞","That dog is so big!","あの犬すごく大きいね！"],
+            [186,"small","小さい","形容詞","I want a small coffee.","小さいコーヒーをください。"],
+            [187,"long","長い","形容詞","It's been a long time.","久しぶりだね。"],
+            [188,"short","短い、背が低い","形容詞","Let's take a short break.","少し休憩しよう。"],
+            [189,"high","高い（位置・水準）","形容詞","The mountain is very high.","その山はとても高い。"],
+            [190,"low","低い","形容詞","The price is very low.","値段がとても安いです。"],
+            [191,"hot","暑い、熱い、辛い","形容詞","It's really hot today.","今日は本当に暑いね。"],
+            [192,"cold","寒い、冷たい","形容詞","My hands are cold.","手が冷たいよ。"],
+            [193,"warm","暖かい","形容詞","It's warm inside the room.","部屋の中は暖かいね。"],
+            [194,"cool","涼しい、かっこいい","形容詞","Your jacket is so cool!","そのジャケットすごくかっこいいね！"],
+            [195,"easy","簡単な、気楽な","形容詞","This test was easy.","このテストは簡単だったよ。"],
+            [196,"hard","難しい、硬い、一生懸命な","形容詞","English is hard for me.","英語は私には難しいです。"],
+            [197,"difficult","難しい","形容詞","That's a difficult question.","それは難しい質問だね。"],
+            [198,"busy","忙しい、混んでいる","形容詞","I'm very busy this week.","今週はとても忙しいです。"],
+            [199,"free","暇な、無料の、自由な","形容詞","Are you free tonight?","今夜空いていますか？"],
+            [200,"happy","嬉しい、幸せな","形容詞","I'm so happy to see you.","会えてすごく嬉しいです。"],
+            [201,"sad","悲しい","形容詞","It was a sad story.","それは悲しい話だったよ。"],
+            [202,"angry","怒っている","形容詞","Why are you angry?","どうして怒っているの？"],
+            [203,"tired","疲れた","形容詞","I'm a little tired.","少し疲れました。"],
+            [204,"hungry","お腹が空いた","形容詞","I'm really hungry now.","今すごくお腹が空いてるよ。"],
+            [205,"thirsty","喉が渇いた","形容詞","I'm thirsty after walking.","歩いて喉が渇いたよ。"],
+            [206,"sick","病気の、気分が悪い","形容詞","I feel a bit sick.","少し気分が悪いです。"],
+            [207,"healthy","健康な、体に良い","形容詞","Vegetables are healthy.","野菜は体にいいよ。"],
+            [208,"ready","準備ができている","形容詞","Are you ready to go?","行く準備はできた？"],
+            [209,"sure","確信している、もちろん","形容詞","Are you sure about that?","それ本当？間違いない？"],
+            [210,"sorry","ごめんなさい、残念な","形容詞","I'm sorry I'm late.","遅れてごめんなさい。"],
+
+            // --- 211-240: 日常会話でよく使う形容詞 ---
+            [211,"nice","素敵な、親切な","形容詞","That's a nice watch.","素敵な時計ですね。"],
+            [212,"great","素晴らしい、すごい","形容詞","You did a great job!","素晴らしい仕事をしたね！"],
+            [213,"wonderful","素晴らしい、素敵な","形容詞","We had a wonderful time.","素晴らしい時間を過ごしたよ。"],
+            [214,"fun","楽しい、面白い","形容詞","The party was so fun!","パーティーすごく楽しかった！"],
+            [215,"interesting","興味深い、面白い","形容詞","That sounds interesting.","それは面白そうだね。"],
+            [216,"boring","退屈な、つまらない","形容詞","The movie was a bit boring.","その映画はちょっと退屈だった。"],
+            [217,"delicious","とても美味しい","形容詞","This ramen is delicious!","このラーメンすごく美味しい！"],
+            [218,"sweet","甘い、優しい","形容詞","This cake is too sweet.","このケーキは甘すぎるね。"],
+            [219,"expensive","値段が高い","形容詞","That bag is too expensive.","そのバッグは高すぎるよ。"],
+            [220,"cheap","安い","形容詞","I found a cheap hotel.","安いホテルを見つけたよ。"],
+            [221,"fast","速い","形容詞","He runs very fast.","彼は走るのがとても速い。"],
+            [222,"slow","遅い","形容詞","The Wi-Fi is slow today.","今日はWi-Fiが遅いな。"],
+            [223,"early","早い","形容詞","I woke up early today.","今日は早く起きたよ。"],
+            [224,"late","遅い、遅刻した","形容詞","Don't be late for work.","仕事に遅れないでね。"],
+            [225,"important","大切な、重要な","形容詞","Sleep is very important.","睡眠はとても大切です。"],
+            [226,"different","違う、異なる","形容詞","Let's try a different shop.","違うお店に行ってみよう。"],
+            [227,"same","同じ","形容詞","We have the same bag!","私たち同じカバンだね！"],
+            [228,"similar","似ている","形容詞","Our hobbies are similar.","私たちの趣味は似ているね。"],
+            [229,"convenient","便利な","形容詞","This app is convenient.","このアプリは便利だね。"],
+            [230,"comfortable","快適な、心地よい","形容詞","This sofa is comfortable.","このソファは座り心地がいい。"],
+            [231,"crowded","混雑した","形容詞","The train was crowded.","電車が混んでいたよ。"],
+            [232,"quiet","静かな","形容詞","This cafe is nice and quiet.","このカフェは静かでいいね。"],
+            [233,"clean","きれいな、清潔な","形容詞","The park is very clean.","その公園はとてもきれいです。"],
+            [234,"dirty","汚い、汚れた","形容詞","My shoes got dirty.","靴が汚れちゃった。"],
+            [235,"safe","安全な","形容詞","This area is very safe.","この辺りはとても安全です。"],
+            [236,"dangerous","危険な","形容詞","It's dangerous to walk at night.","夜に歩くのは危険だよ。"],
+            [237,"heavy","重い","形容詞","This box is too heavy.","この箱は重すぎるよ。"],
+            [238,"light","軽い、明るい","形容詞","This laptop is very light.","このノートPCはとても軽い。"],
+            [239,"full","いっぱいの、満腹の","形容詞","I'm full, thank you.","お腹いっぱいです、ありがとう。"],
+            [240,"empty","空の","形容詞","The glass is empty.","グラスが空だよ。"],
+
+            // --- 241-270: 会話のニュアンスを作る副詞 ---
+            [241,"very","とても","副詞","Thank you very much.","本当にありがとう。"],
+            [242,"really","本当に、すごく","副詞","I really like this music.","この音楽本当に好きだよ。"],
+            [243,"always","いつも","副詞","She is always smiling.","彼女はいつも笑顔だね。"],
+            [244,"usually","普段は、たいてい","副詞","I usually wake up at seven.","普段は7時に起きます。"],
+            [245,"often","よく、しばしば","副詞","Do you often come here?","ここにはよく来ますか？"],
+            [246,"sometimes","ときどき","副詞","I sometimes cook curry.","ときどきカレーを作ります。"],
+            [247,"never","一度も〜ない、決して〜ない","副詞","I have never been there.","そこには行ったことがないよ。"],
+            [248,"now","今","副詞","What are you doing now?","今何をしているの？"],
+            [249,"today","今日","副詞","How are you today?","今日の調子はどう？"],
+            [250,"tomorrow","明日","副詞","Let's meet tomorrow.","明日会いましょう。"],
+            [251,"yesterday","昨日","副詞","It rained yesterday.","昨日は雨が降ったね。"],
+            [252,"soon","もうすぐ、すぐに","副詞","Dinner will be ready soon.","夕食はもうすぐできるよ。"],
+            [253,"later","後で","副詞","I'll text you later.","後でメッセージするね。"],
+            [254,"already","すでに、もう","副詞","I already ate lunch.","もうランチは食べたよ。"],
+            [255,"still","まだ、今でも","副詞","It is still raining.","まだ雨が降っているよ。"],
+            [256,"yet","まだ（否定・疑問）、もう","副詞","I'm not ready yet.","まだ準備ができていないよ。"],
+            [257,"just","ちょうど、ただ〜だけ","副詞","I just got home.","今ちょうど家に着いたところ。"],
+            [258,"only","〜だけ、ほんの","副詞","I have only five dollars.","5ドルしか持っていないよ。"],
+            [259,"also","〜もまた","副詞","I also like cats.","私も猫が好きです。"],
+            [260,"too","〜もまた、〜すぎる","副詞","Me too!","私も！"],
+            [261,"well","上手に、よく","副詞","You speak English well.","英語を上手に話しますね。"],
+            [262,"here","ここに、ここで","副詞","Come here, please.","ここに来てね。"],
+            [263,"there","そこに、あそこに","副詞","I'll be there at five.","5時にそこに行くよ。"],
+            [264,"together","一緒に","副詞","Let's go together.","一緒に行こう。"],
+            [265,"alone","1人で","副詞","I live alone.","1人暮らしをしています。"],
+            [266,"maybe","たぶん、もしかして","副詞","Maybe next time.","また今度にしようか。"],
+            [267,"probably","おそらく、たぶん","副詞","It will probably snow.","たぶん雪が降るよ。"],
+            [268,"actually","実は、実際は","副詞","Actually, I don't drink.","実は、お酒は飲まないんです。"],
+            [269,"almost","ほとんど、もう少しで","副詞","I'm almost done.","もう少しで終わるよ。"],
+            [270,"enough","十分に","副詞","That's good enough.","それで十分いいよ。"],
+
+            // --- 271-300: 前置詞・接続詞・超頻出句動詞 ---
+            [271,"about","〜について、およそ","前置詞","Tell me about yourself.","あなたのことを教えて。"],
+            [272,"with","〜と一緒に、〜を持って","前置詞","Coffee with milk, please.","ミルク入りのコーヒーをください。"],
+            [273,"without","〜なしで","前置詞","I can't live without music.","音楽なしでは生きられない。"],
+            [274,"before","〜の前に","前置詞","Wash your hands before dinner.","夕食の前に手を洗ってね。"],
+            [275,"after","〜の後に","前置詞","Let's talk after work.","仕事の後に話そう。"],
+            [276,"during","〜の間に","前置詞","I fell asleep during the movie.","映画の間に寝ちゃった。"],
+            [277,"near","〜の近くに","前置詞","I live near the station.","駅の近くに住んでいます。"],
+            [278,"between","〜の間に（2つの）","前置詞","Sit between me and Tom.","私とトムの間に座って。"],
+            [279,"because","なぜなら〜だから","接続詞","I stayed home because it rained.","雨だったから家にいたよ。"],
+            [280,"if","もし〜なら","接続詞","Call me if you need help.","助けが必要なら電話してね。"],
+            [281,"when","〜のとき","接続詞","Text me when you arrive.","着いたらメッセージしてね。"],
+            [282,"while","〜している間に","接続詞","I listen to music while walking.","歩きながら音楽を聴きます。"],
+            [283,"although","〜だけれども","接続詞","Although it's cold, I'll go out.","寒いけれど出かけるよ。"],
+            [284,"wake up","目が覚める、起きる","句動詞","I wake up at seven.","7時に起きます。"],
+            [285,"get up","（ベッドから）起き上がる","句動詞","It's hard to get up early.","早起きするのは大変だよね。"],
+            [286,"look for","〜を探す","句動詞","I'm looking for my keys.","鍵を探しています。"],
+            [287,"find out","見つけ出す、〜を知る","句動詞","Let's find out the truth.","本当のことを調べよう。"],
+            [288,"give up","あきらめる","句動詞","Don't give up!","あきらめないで！"],
+            [289,"pick up","拾う、車で迎えに行く","句動詞","I'll pick you up at six.","6時に車で迎えに行くよ。"],
+            [290,"hang out","（友達と）遊ぶ、過ごす","句動詞","Let's hang out this weekend.","今週末一緒に遊ぼうよ。"],
+            [291,"work out","運動する、うまくいく","句動詞","I work out at the gym.","ジムで運動しています。"],
+            [292,"take care of","〜の世話をする、気をつける","句動詞","Take care of yourself.","体に気をつけてね。"],
+            [293,"look forward to","〜を楽しみに待つ","句動詞","I look forward to seeing you.","会えるのを楽しみにしています。"],
+            [294,"run out of","〜を使い果たす、切らす","句動詞","We ran out of milk.","牛乳を切らしちゃった。"],
+            [295,"turn on","（電源・電気を）つける","句動詞","Please turn on the TV.","テレビをつけてください。"],
+            [296,"turn off","（電源・電気を）消す","句動詞","Turn off the light, please.","電気を消してください。"],
+            [297,"put on","（服や靴を）着る、履く","句動詞","Put on your coat.","コートを着てね。"],
+            [298,"take off","（服を）脱ぐ、離陸する","句動詞","Take off your shoes here.","ここで靴を脱いでね。"],
+            [299,"calm down","落ち着く","句動詞","Take a breath and calm down.","深呼吸して落ち着いて。"],
+            [300,"catch up","追いつく、近況を話す","句動詞","Let's catch up soon!","近いうちにまた近況を話そう！"]
+        ];
+
+        // 内蔵300語をオブジェクト配列へ変換
+        const BUILTIN_VOCAB = RAW_NGSL_300.map(([id, en, ja, pos, exEn, exJa]) => ({
+            id, en, ja, pos, exEn, exJa
+        }));
+
+        /* =========================================================
+           2. アプリ状態 & localStorage 永続化
+           ========================================================= */
+        const STORAGE_KEY = 'daily_english_vocab_pro_v1';
+
+        let state = {
+            mode: 'ja-en',       // 'ja-en' | 'en-ja'
+            speed: 0.75,         // 0.6 | 0.75 | 1.0
+            wrongCounts: {},     // { [wordId]: number }
+            seenIds: [],         // number[]
+            dailyLogs: {},       // { "YYYY-MM-DD": { answered: number, correct: number, setsCompleted: number } }
+            customVocab: []      // { id, en, ja, pos, exEn, exJa }[]
+        };
+
+        // セッション一時状態
+        let session = {
+            active: false,
+            list: [],
+            index: 0,
+            wrongList: [],
+            correctCount: 0,
+            revealed: false
+        };
+
+        // カレンダー表示状態
+        let calState = {
+            year: new Date().getFullYear(),
+            month: new Date().getMonth(), // 0-11
+            selectedDate: getTodayKey()
+        };
+
+        let activeTab = 'home';
+        let preferredVoice = null;
+        let confirmCallback = null;
+
+        /** 全収録語彙（内蔵300語 + カスタム単語）を取得 */
+        function getAllVocab() {
+            return [...BUILTIN_VOCAB, ...state.customVocab];
+        }
+
+        /** 今日の日付キー (YYYY-MM-DD) をローカル時間で取得 */
+        function getTodayKey() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        /** localStorageから状態を読み込み（try-catchで安全に保護） */
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    state.mode = parsed.mode === 'en-ja' ? 'en-ja' : 'ja-en';
+                    state.speed = [0.6, 0.75, 1.0].includes(Number(parsed.speed)) ? Number(parsed.speed) : 0.75;
+                    state.wrongCounts = parsed.wrongCounts && typeof parsed.wrongCounts === 'object' ? parsed.wrongCounts : {};
+                    state.seenIds = Array.isArray(parsed.seenIds) ? parsed.seenIds : [];
+                    state.dailyLogs = parsed.dailyLogs && typeof parsed.dailyLogs === 'object' ? parsed.dailyLogs : {};
+                    state.customVocab = Array.isArray(parsed.customVocab) ? parsed.customVocab : [];
+                }
+            } catch (err) {
+                console.error('localStorage読み込みエラー:', err);
+                showToast('保存データの読み込みに失敗しました');
+            }
+        }
+
+        /** localStorageへ状態を保存 */
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('localStorage保存エラー:', err);
+                showToast('データの保存に失敗しました（容量不足等の可能性）');
+            }
+        }
+
+        /* =========================================================
+           3. 音声出力（Web Speech API）
+           ========================================================= */
+        function initVoices() {
+            if (!('speechSynthesis' in window)) {
+                document.getElementById('speech-warning').classList.remove('hidden');
+                return;
+            }
+            try {
+                const voices = window.speechSynthesis.getVoices();
+                if (voices && voices.length > 0) {
+                    // en-US音声を最優先で選択
+                    preferredVoice =
+                        voices.find(v => v.lang === 'en-US' && /Google|Samantha|Alex|Natural/i.test(v.name)) ||
+                        voices.find(v => v.lang === 'en-US') ||
+                        voices.find(v => v.lang && v.lang.startsWith('en-')) ||
+                        null;
+                }
+            } catch (err) {
+                console.error('音声リスト取得エラー:', err);
+            }
+        }
+
+        /** 英語テキストを同期的に発音（モバイル自動再生制限回避のためクリックハンドラ内から直接呼ぶ） */
+        function speakEnglish(text, isTest = false) {
+            if (!('speechSynthesis' in window)) {
+                document.getElementById('speech-warning').classList.remove('hidden');
+                showToast('このブラウザは音声読み上げに対応していません');
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = state.speed;
+                if (preferredVoice) u.voice = preferredVoice;
+
+                u.onerror = (e) => {
+                    // cancel()によるinterruptedは無視
+                    if (e.error !== 'interrupted' && e.error !== 'canceled') {
+                        console.error('音声再生エラー:', e);
+                        showToast('音声を再生できませんでした（端末の音量・マナーモードを確認）');
+                    }
+                };
+                if (isTest) {
+                    u.onstart = () => showToast(`音声テスト再生中 (${state.speed}x)`);
+                }
+                window.speechSynthesis.speak(u);
+            } catch (err) {
+                console.error('Web Speech API例外:', err);
+                showToast('音声再生中にエラーが発生しました');
+            }
+        }
+
+        function testSpeech() {
+            speakEnglish('Hello! Let us practice English together.', true);
+        }
+
+        function speakCurrentWord() {
+            const item = session.list[session.index];
+            if (item) speakEnglish(item.en);
+        }
+
+        function speakCurrentExample() {
+            const item = session.list[session.index];
+            if (item) speakEnglish(item.exEn);
+        }
+
+        /* =========================================================
+           4. ナビゲーション & 画面切り替え
+           ========================================================= */
+        function hideAllViews() {
+            ['view-home', 'view-calendar', 'view-weak', 'view-settings', 'view-study', 'view-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+
+        function switchTab(tab) {
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            session.active = false;
+            activeTab = tab;
+            hideAllViews();
+
+            document.getElementById('main-container').classList.remove('no-nav');
+            document.getElementById('bottom-nav').classList.remove('hidden');
+
+            ['home', 'calendar', 'weak', 'settings'].forEach(t => {
+                document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+            });
+
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+            if (tab === 'home') renderHome();
+            if (tab === 'calendar') renderCalendar();
+            if (tab === 'weak') renderWeakList();
+            if (tab === 'settings') renderSettings();
+        }
+
+        /* =========================================================
+           5. ホーム画面ロジック
+           ========================================================= */
+        function setMode(mode) {
+            state.mode = mode;
+            saveState();
+            renderHome();
+        }
+
+        function setSpeed(speed) {
+            state.speed = speed;
+            saveState();
+            renderHome();
+        }
+
+        function getWeakWordsSorted() {
+            return getAllVocab()
+                .filter(w => (state.wrongCounts[w.id] || 0) > 0)
+                .sort((a, b) => (state.wrongCounts[b.id] || 0) - (state.wrongCounts[a.id] || 0));
+        }
+
+        function renderHome() {
+            const allVocab = getAllVocab();
+            const weakWords = getWeakWordsSorted();
+            const todayLog = state.dailyLogs[getTodayKey()] || { answered: 0 };
+
+            document.getElementById('home-seen').textContent = state.seenIds.length;
+            document.getElementById('home-total').textContent = `/${allVocab.length}`;
+            document.getElementById('home-weak').textContent = weakWords.length;
+            document.getElementById('home-today').textContent = todayLog.answered;
+
+            // 出題モードボタン
+            document.getElementById('mode-ja-en').classList.toggle('active', state.mode === 'ja-en');
+            document.getElementById('mode-en-ja').classList.toggle('active', state.mode === 'en-ja');
+            document.getElementById('home-mode-desc').textContent = state.mode === 'ja-en'
+                ? '日本語を見て英語を答えます（答え表示時に自動で英語を発音）'
+                : '英単語を見て日本語の意味を答えます（発音ボタン付き）';
+
+            // 速度ボタン
+            [0.6, 0.75, 1].forEach(sp => {
+                document.getElementById(`speed-${sp}`).classList.toggle('active', state.speed === sp);
+            });
+
+            // 苦手スタートボタン
+            const weakBtn = document.getElementById('btn-home-weak');
+            const weakSub = document.getElementById('home-weak-sub');
+            if (weakWords.length === 0) {
+                weakBtn.disabled = true;
+                weakSub.textContent = 'まだ間違えた単語がありません';
+            } else {
+                weakBtn.disabled = false;
+                const count = Math.min(30, weakWords.length);
+                weakSub.textContent = `間違い回数が多い順に出題（現在 ${weakWords.length}語 → ${count}問）`;
+            }
+        }
+
+        /* =========================================================
+           6. 学習セッション & フラッシュカード
+           ========================================================= */
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        /** 新しい30問を抽出（未学習優先） */
+        function startNewSet() {
+            const all = getAllVocab();
+            const unseen = all.filter(w => !state.seenIds.includes(w.id));
+            const seen = all.filter(w => state.seenIds.includes(w.id));
+            let selected = [];
+            if (unseen.length >= 30) {
+                selected = shuffle(unseen).slice(0, 30);
+            } else {
+                selected = [...shuffle(unseen), ...shuffle(seen).slice(0, Math.min(30 - unseen.length, seen.length))];
+            }
+            beginSession(selected);
+        }
+
+        /** 苦手単語から間違い回数が多い順に最大30問を抽出 */
+        function startWeakSet() {
+            const weak = getWeakWordsSorted();
+            if (weak.length === 0) {
+                showToast('苦手単語がまだありません');
+                return;
+            }
+            beginSession(weak.slice(0, 30));
+        }
+
+        function beginSession(wordList) {
+            session = {
+                active: true,
+                list: wordList,
+                index: 0,
+                wrongList: [],
+                correctCount: 0,
+                revealed: false
+            };
+            hideAllViews();
+            document.getElementById('bottom-nav').classList.add('hidden');
+            document.getElementById('main-container').classList.add('no-nav');
+            document.getElementById('view-study').classList.remove('hidden');
+            renderCard();
+        }
+
+        function exitStudy() {
+            switchTab('home');
+        }
+
+        function toggleStudyMode() {
+            state.mode = state.mode === 'ja-en' ? 'en-ja' : 'ja-en';
+            saveState();
+            renderCard();
+            showToast(state.mode === 'ja-en' ? '「日 → 英」に切り替えました' : '「英 → 日」に切り替えました');
+        }
+
+        function renderCard() {
+            const item = session.list[session.index];
+            const total = session.list.length;
+            session.revealed = false;
+
+            document.getElementById('study-mode-pill').textContent = state.mode === 'ja-en' ? '日 → 英 ⇄' : '英 → 日 ⇄';
+            document.getElementById('study-progress-text').textContent = `${session.index + 1} / ${total}`;
+            document.getElementById('study-progress-bar').style.width = `${((session.index + 1) / total) * 100}%`;
+
+            // 累計間違いバッジ
+            const wCount = state.wrongCounts[item.id] || 0;
+            const wBadge = document.getElementById('q-wrong-badge');
+            if (wCount > 0) {
+                wBadge.textContent = `累計✕${wCount}`;
+                wBadge.classList.remove('hidden');
+            } else {
+                wBadge.classList.add('hidden');
+            }
+
+            // 問題テキスト
+            const qLabel = document.getElementById('q-label');
+            const qText = document.getElementById('q-text');
+            const qAudio = document.getElementById('q-audio-wrap');
+
+            if (state.mode === 'ja-en') {
+                qLabel.textContent = '日本語の意味';
+                qText.textContent = item.ja;
+                qAudio.classList.add('hidden');
+            } else {
+                qLabel.textContent = '英単語';
+                qText.textContent = item.en;
+                qAudio.classList.remove('hidden');
+            }
+
+            // 解答エリアをリセット
+            document.getElementById('a-section').classList.add('hidden');
+            document.getElementById('a-placeholder').classList.remove('hidden');
+            document.getElementById('btn-reveal').classList.remove('hidden');
+            document.getElementById('judge-wrap').classList.add('hidden');
+        }
+
+        function handleCardClick() {
+            if (!session.revealed) {
+                revealAnswer();
+            }
+        }
+
+        function revealAnswer() {
+            if (session.revealed) return;
+            session.revealed = true;
+
+            const item = session.list[session.index];
+            document.getElementById('a-pos').textContent = item.pos;
+            document.getElementById('a-main').textContent = state.mode === 'ja-en' ? item.en : item.ja;
+            document.getElementById('a-ex-en').textContent = item.exEn;
+            document.getElementById('a-ex-ja').textContent = item.exJa;
+
+            document.getElementById('a-placeholder').classList.add('hidden');
+            document.getElementById('a-section').classList.remove('hidden');
+            document.getElementById('btn-reveal').classList.add('hidden');
+            document.getElementById('judge-wrap').classList.remove('hidden');
+
+            // 日→英（答えが英語）の場合は自動で発音する
+            if (state.mode === 'ja-en') {
+                speakEnglish(item.en);
+            }
+        }
+
+        function judgeAnswer(isCorrect) {
+            const item = session.list[session.index];
+
+            // 学習済み記録
+            if (!state.seenIds.includes(item.id)) {
+                state.seenIds.push(item.id);
+            }
+
+            // 日別ログ記録
+            const today = getTodayKey();
+            if (!state.dailyLogs[today]) {
+                state.dailyLogs[today] = { answered: 0, correct: 0, setsCompleted: 0 };
+            }
+            state.dailyLogs[today].answered += 1;
+
+            if (isCorrect) {
+                session.correctCount += 1;
+                state.dailyLogs[today].correct += 1;
+            } else {
+                state.wrongCounts[item.id] = (state.wrongCounts[item.id] || 0) + 1;
+                session.wrongList.push(item);
+            }
+
+            // 最後の問題なら30問セット完了カウントを加算
+            const isLast = session.index + 1 >= session.list.length;
+            if (isLast && session.list.length >= 30) {
+                state.dailyLogs[today].setsCompleted += 1;
+            }
+
+            saveState();
+
+            if (!isLast) {
+                session.index += 1;
+                renderCard();
+            } else {
+                showResult();
+            }
+        }
+
+        /* =========================================================
+           7. リザルト画面
+           ========================================================= */
+        function showResult() {
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            session.active = false;
+            hideAllViews();
+            document.getElementById('view-result').classList.remove('hidden');
+
+            const total = session.list.length;
+            const correct = session.correctCount;
+            const wrongNum = session.wrongList.length;
+            const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+            document.getElementById('res-score').textContent = `${correct} / ${total}`;
+            document.getElementById('res-rate').textContent = `${rate}%`;
+            document.getElementById('res-wrong-badge').textContent = `${wrongNum}語`;
+
+            const listEl = document.getElementById('res-wrong-list');
+            const retryWrongBtn = document.getElementById('btn-res-retry-wrong');
+
+            if (wrongNum === 0) {
+                listEl.innerHTML = `
+                    <div class="card" style="text-align:center; background:var(--success-light); border-color:#a7f3d0; color:#065f46; font-weight:700; font-size:13px;">
+                        全問正解です！素晴らしいペースです🎉
+                    </div>
+                `;
+                retryWrongBtn.disabled = true;
+                retryWrongBtn.textContent = '間違えた単語はありません';
+            } else {
+                listEl.innerHTML = session.wrongList.map(w => `
+                    <div class="word-row">
+                        <div class="word-info">
+                            <div class="word-head">
+                                <span class="word-en">${escapeHtml(w.en)}</span>
+                                <span class="badge badge-primary">${escapeHtml(w.pos)}</span>
+                            </div>
+                            <div class="word-ja">${escapeHtml(w.ja)}</div>
+                        </div>
+                        <div class="word-actions">
+                            <span class="badge badge-danger">✕${state.wrongCounts[w.id] || 1}</span>
+                            <button onclick="speakEnglish('${escapeJs(w.en)}')" class="icon-btn" style="width:32px; height:32px;">🔊</button>
+                        </div>
+                    </div>
+                `).join('');
+                retryWrongBtn.disabled = false;
+                retryWrongBtn.textContent = `間違えた単語だけ繰り返す（${wrongNum}問）`;
+            }
+        }
+
+        function retrySessionWrong() {
+            if (session.wrongList.length === 0) return;
+            beginSession([...session.wrongList]);
+        }
+
+        function retryCurrentSet() {
+            beginSession([...session.list]);
+        }
+
+        /* =========================================================
+           8. 学習カレンダー（ヒートマップ＆ストリーク）
+           ========================================================= */
+        function calculateStreak() {
+            let streak = 0;
+            const d = new Date();
+            // 今日未学習なら昨日から遡ってチェック
+            const todayKey = getTodayKey();
+            if (!state.dailyLogs[todayKey] || state.dailyLogs[todayKey].answered === 0) {
+                d.setDate(d.getDate() - 1);
+            }
+            while (true) {
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                if (state.dailyLogs[key] && state.dailyLogs[key].answered > 0) {
+                    streak++;
+                    d.setDate(d.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function changeMonth(delta) {
+            calState.month += delta;
+            if (calState.month < 0) {
+                calState.month = 11;
+                calState.year -= 1;
+            } else if (calState.month > 11) {
+                calState.month = 0;
+                calState.year += 1;
+            }
+            renderCalendar();
+        }
+
+        function jumpToToday() {
+            const now = new Date();
+            calState.year = now.getFullYear();
+            calState.month = now.getMonth();
+            calState.selectedDate = getTodayKey();
+            renderCalendar();
+        }
+
+        function selectCalDate(dateKey) {
+            calState.selectedDate = dateKey;
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const y = calState.year;
+            const m = calState.month;
+            const todayKey = getTodayKey();
+
+            document.getElementById('cal-month-label').textContent = `${y}年${m + 1}月`;
+
+            // サマリー計算
+            let monthTotal = 0;
+            let allTotal = 0;
+            const monthPrefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
+            Object.entries(state.dailyLogs).forEach(([k, v]) => {
+                const ans = v.answered || 0;
+                allTotal += ans;
+                if (k.startsWith(monthPrefix)) monthTotal += ans;
+            });
+
+            document.getElementById('cal-streak').textContent = calculateStreak();
+            document.getElementById('cal-month-total').textContent = monthTotal;
+            document.getElementById('cal-all-total').textContent = allTotal;
+
+            // グリッド生成
+            const firstDay = new Date(y, m, 1).getDay();
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+            let html = '';
+
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="cal-cell empty"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const log = state.dailyLogs[key];
+                const ans = log ? (log.answered || 0) : 0;
+
+                // 4段階ヒートマップ判定
+                let heatClass = '';
+                if (ans >= 90) heatClass = 'heat-4';
+                else if (ans >= 60) heatClass = 'heat-3';
+                else if (ans >= 30) heatClass = 'heat-2';
+                else if (ans >= 1) heatClass = 'heat-1';
+
+                const isToday = key === todayKey ? 'today' : '';
+                const isSelected = key === calState.selectedDate ? 'selected' : '';
+
+                html += `
+                    <button class="cal-cell ${heatClass} ${isToday} ${isSelected}" onclick="selectCalDate('${key}')">
+                        <span>${day}</span>
+                        ${ans > 0 ? `<span class="cal-badge">${ans}</span>` : ''}
+                    </button>
+                `;
+            }
+
+            document.getElementById('cal-grid').innerHTML = html;
+
+            // 選択日の詳細表示
+            const selLog = state.dailyLogs[calState.selectedDate] || { answered: 0, correct: 0, setsCompleted: 0 };
+            const rate = selLog.answered > 0 ? Math.round((selLog.correct / selLog.answered) * 100) : 0;
+            document.getElementById('cal-detail-date').textContent = `${calState.selectedDate} の記録`;
+            document.getElementById('cal-detail-sets').textContent = `${selLog.setsCompleted || 0}セット完了`;
+            document.getElementById('cal-detail-ans').textContent = selLog.answered;
+            document.getElementById('cal-detail-cor').textContent = selLog.correct;
+            document.getElementById('cal-detail-rate').textContent = rate;
+        }
+
+        /* =========================================================
+           9. 苦手単語一覧タブ
+           ========================================================= */
+        function renderWeakList() {
+            const weak = getWeakWordsSorted();
+            document.getElementById('weak-count-badge').textContent = `${weak.length}語`;
+            document.getElementById('btn-weak-tab-start').disabled = weak.length === 0;
+
+            const container = document.getElementById('weak-list-container');
+            if (weak.length === 0) {
+                container.innerHTML = `
+                    <div class="card" style="text-align:center; padding:36px 16px; color:var(--text-muted);">
+                        <div style="font-size:28px; margin-bottom:6px;">✨</div>
+                        <div style="font-weight:700; font-size:14px;">苦手な単語はまだありません</div>
+                        <div style="font-size:12px; margin-top:4px;">学習中に「✕ 間違えた」を押すとここに記録されます</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = weak.map(w => `
+                <div class="word-row">
+                    <div class="word-info">
+                        <div class="word-head">
+                            <span class="word-en">${escapeHtml(w.en)}</span>
+                            <span class="badge badge-primary">${escapeHtml(w.pos)}</span>
+                        </div>
+                        <div class="word-ja">${escapeHtml(w.ja)}</div>
+                    </div>
+                    <div class="word-actions">
+                        <span class="badge badge-danger">✕${state.wrongCounts[w.id]}</span>
+                        <button onclick="speakEnglish('${escapeJs(w.en)}')" class="icon-btn" style="width:32px; height:32px;" title="発音">🔊</button>
+                        <button onclick="clearSingleWeak(${w.id})" class="icon-btn" style="width:32px; height:32px; font-size:12px;" title="間違い回数を0に戻す">↺</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearSingleWeak(wordId) {
+            delete state.wrongCounts[wordId];
+            saveState();
+            renderWeakList();
+            showToast('間違い回数を0にリセットしました');
+        }
+
+        /* =========================================================
+           10. 設定タブ（CSVインポート / JSONバックアップ / 初期化）
+           ========================================================= */
+        function renderSettings() {
+            const total = getAllVocab().length;
+            document.getElementById('settings-vocab-count').textContent =
+                `${total}語（内蔵${BUILTIN_VOCAB.length} + カスタム${state.customVocab.length}）`;
+        }
+
+        /** サンプルCSVのダウンロード */
+        function downloadSampleCSV() {
+            const sample = [
+                'en,ja,pos,exEn,exJa',
+                'appointment,（病院・仕事等の）予約,名詞,I have a dental appointment.,歯医者の予約があります。',
+                'exhausted,くたくたに疲れた,形容詞,I am completely exhausted today.,今日は完全にくたくただよ。',
+                'figure out,理解する・解決する,句動詞,I will figure it out soon.,すぐに解決してみせるよ。'
+            ].join('\n');
+            downloadFile(sample, 'sample_vocab.csv', 'text/csv;charset=utf-8;');
+            showToast('サンプルCSVをダウンロードしました');
+        }
+
+        /** CSVインポート処理（引用符対応パーサー付き） */
+        function handleCSVImport(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+                    if (lines.length === 0) throw new Error('空のファイルです');
+
+                    let added = 0;
+                    let maxId = getAllVocab().reduce((m, w) => Math.max(m, w.id), 1000);
+
+                    lines.forEach((line, idx) => {
+                        const cols = parseCSVLine(line);
+                        if (cols.length < 2) return;
+                        // 1行目がヘッダーならスキップ
+                        if (idx === 0 && cols[0].toLowerCase() === 'en') return;
+
+                        const en = cols[0].trim();
+                        const ja = cols[1].trim();
+                        const pos = (cols[2] || 'その他').trim();
+                        const exEn = (cols[3] || '').trim();
+                        const exJa = (cols[4] || '').trim();
+                        if (!en || !ja) return;
+
+                        maxId++;
+                        state.customVocab.push({ id: maxId, en, ja, pos, exEn, exJa });
+                        added++;
+                    });
+
+                    if (added === 0) {
+                        showToast('取り込める単語データが見つかりませんでした');
+                    } else {
+                        saveState();
+                        renderSettings();
+                        showToast(`${added}語のカスタム単語を追加しました！`);
+                    }
+                } catch (err) {
+                    console.error('CSV読み込みエラー:', err);
+                    showToast('CSVの読み込みに失敗しました（形式を確認してください）');
+                }
+            };
+            reader.onerror = () => showToast('ファイルの読み込みに失敗しました');
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(cur);
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            result.push(cur);
+            return result;
+        }
+
+        /** JSONバックアップ出力 */
+        function exportBackupJSON() {
+            try {
+                const json = JSON.stringify(state, null, 2);
+                downloadFile(json, `vocab_backup_${getTodayKey()}.json`, 'application/json');
+                showToast('バックアップファイルを保存しました');
+            } catch (err) {
+                console.error('JSONエクスポートエラー:', err);
+                showToast('バックアップの作成に失敗しました');
+            }
+        }
+
+        /** JSONバックアップ復元 */
+        function handleJSONImport(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || typeof parsed !== 'object' || !('wrongCounts' in parsed)) {
+                        throw new Error('不正なバックアップ形式です');
+                    }
+                    state.mode = parsed.mode === 'en-ja' ? 'en-ja' : 'ja-en';
+                    state.speed = [0.6, 0.75, 1.0].includes(Number(parsed.speed)) ? Number(parsed.speed) : 0.75;
+                    state.wrongCounts = parsed.wrongCounts || {};
+                    state.seenIds = Array.isArray(parsed.seenIds) ? parsed.seenIds : [];
+                    state.dailyLogs = parsed.dailyLogs || {};
+                    state.customVocab = Array.isArray(parsed.customVocab) ? parsed.customVocab : [];
+                    saveState();
+                    renderSettings();
+                    showToast('学習データを復元しました！');
+                } catch (err) {
+                    console.error('JSON復元エラー:', err);
+                    showToast('復元に失敗しました（正しいJSONファイルを選択してください）');
+                }
+            };
+            reader.onerror = () => showToast('ファイルの読み込みに失敗しました');
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function resetHistoryOnly() {
+            state.wrongCounts = {};
+            state.seenIds = [];
+            state.dailyLogs = {};
+            saveState();
+            renderSettings();
+            showToast('学習履歴をリセットしました');
+        }
+
+        function resetAllData() {
+            state.wrongCounts = {};
+            state.seenIds = [];
+            state.dailyLogs = {};
+            state.customVocab = [];
+            saveState();
+            renderSettings();
+            showToast('すべてのデータを初期化しました');
+        }
+
+        /* =========================================================
+           11. ユーティリティ（モーダル・トースト・ダウンロード・キーボード）
+           ========================================================= */
+        function openConfirmModal(message, onConfirm) {
+            document.getElementById('confirm-modal-desc').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') confirmCallback();
+            closeConfirmModal();
+        });
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function escapeJs(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        // キーボードショートカット（学習画面のみ有効）
+        document.addEventListener('keydown', (e) => {
+            if (!session.active) return;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (!session.revealed) revealAnswer();
+            } else if (e.key === 'r' || e.key === 'R') {
+                speakCurrentWord();
+            } else if (session.revealed) {
+                if (e.key === '1' || e.key === 'ArrowLeft') judgeAnswer(false);
+                if (e.key === '2' || e.key === 'ArrowRight') judgeAnswer(true);
+            }
+        });
+
+        /* =========================================================
+           12. 起動時初期化
+           ========================================================= */
+        window.onload = function() {
+            loadState();
+            initVoices();
+            if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = initVoices;
+            }
+            switchTab('home');
+        };
+    </script>
+</body>
+</html>
+```
