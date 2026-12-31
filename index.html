@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1e1b4b">
-<title>Tango-kioku v1.2.2</title>
+<title>Tango-kioku v1.2.3</title>
 <style>
   /* =========================================================
      1. デザイントークン & 文字サイズ変数 (標準 / 大 / 特大)
@@ -46,6 +46,7 @@
     /* 文字サイズスケール (デフォルト: large / 大) */
     --fs-header: 24px;
     --fs-btn-lg: 22px;
+    --fs-btn-judge: 20px;
     --fs-btn-md: 18px;
     --fs-btn-sm: 16px;
     --fs-stat-num: 30px;
@@ -62,6 +63,7 @@
   html[data-font-size="normal"] {
     --fs-header: 22px;
     --fs-btn-lg: 20px;
+    --fs-btn-judge: 18px;
     --fs-btn-md: 16px;
     --fs-btn-sm: 15px;
     --fs-stat-num: 26px;
@@ -78,6 +80,7 @@
   html[data-font-size="large"] {
     --fs-header: 24px;
     --fs-btn-lg: 22px;
+    --fs-btn-judge: 20px;
     --fs-btn-md: 18px;
     --fs-btn-sm: 16px;
     --fs-stat-num: 30px;
@@ -94,6 +97,7 @@
   html[data-font-size="xlarge"] {
     --fs-header: 26px;
     --fs-btn-lg: 23px;
+    --fs-btn-judge: 21px;
     --fs-btn-md: 19px;
     --fs-btn-sm: 17px;
     --fs-stat-num: 32px;
@@ -293,10 +297,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 0 2px;
-    min-width: 0;
-    overflow: hidden;
+    gap: 6px;
     box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
   }
 
@@ -311,30 +312,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 0 2px;
-    min-width: 0;
-    overflow: hidden;
+    gap: 6px;
     box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
-  }
-
-  .btn-exclude-inline {
-    width: 100%;
-    height: 62px;
-    background: var(--surface);
-    color: var(--crimson);
-    border: 2.5px solid var(--crimson);
-    border-radius: var(--radius);
-    font-size: calc(var(--fs-btn-lg) - 2px);
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding: 0 2px;
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
   }
 
   .btn-outline-crimson {
@@ -628,29 +607,48 @@
     line-height: 1.35;
   }
 
-  .action-row-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
   .action-row-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
   }
 
-  .action-span-2 {
+  .span-2 {
     grid-column: span 2;
-    min-width: 0;
   }
 
-  .action-judge-2 {
-    grid-column: span 2;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    min-width: 0;
+  .btn-judge-crimson,
+  .btn-judge-emerald,
+  .btn-judge-exclude {
+    width: 100%;
+    height: 62px;
+    border-radius: var(--radius);
+    font-size: var(--fs-btn-judge);
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+
+  .btn-judge-crimson {
+    background: var(--crimson);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
+  }
+
+  .btn-judge-emerald {
+    background: var(--emerald);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
+  }
+
+  .btn-judge-exclude {
+    background: var(--surface);
+    color: var(--crimson);
+    border: 2.5px solid var(--crimson);
   }
 
   /* 完了画面 */
@@ -1013,7 +1011,7 @@
       <div class="home-header">
         <div class="app-title">Tango-kioku</div>
         <div class="header-badges">
-          <span class="badge badge-indigo">v1.2.2</span>
+          <span class="badge badge-indigo">v1.2.3</span>
           <span id="home-active-count" class="badge badge-outline">300語</span>
         </div>
       </div>
@@ -1103,16 +1101,15 @@
           </div>
         </div>
 
-        <!-- 回答ボタン領域 & 除外ボタン (覚えたの隣に横並び配置) -->
-        <div class="action-row-3">
-          <div id="study-btn-reveal-wrap" class="action-span-2">
-            <button class="btn-primary" onclick="revealAnswer()">答えを見る</button>
-          </div>
-          <div id="study-btn-judge-wrap" class="action-judge-2 hidden">
-            <button class="btn-crimson" onclick="answerCard(false)">まだ</button>
-            <button class="btn-emerald" onclick="answerCard(true)">覚えた</button>
-          </div>
-          <button id="btn-exclude-card" class="btn-exclude-inline" onclick="excludeCurrentWord()">🚫 除外</button>
+        <!-- 回答ボタン領域 (除外ボタンを覚えたの隣に配置) -->
+        <div id="study-btn-reveal-wrap" class="action-row-3">
+          <button class="btn-primary span-2" onclick="revealAnswer()">答えを見る</button>
+          <button id="btn-exclude-reveal" class="btn-judge-exclude" onclick="excludeCurrentWord()">🚫除外</button>
+        </div>
+        <div id="study-btn-judge-wrap" class="action-row-3 hidden">
+          <button class="btn-judge-crimson" onclick="answerCard(false)">まだ</button>
+          <button class="btn-judge-emerald" onclick="answerCard(true)">覚えた</button>
+          <button id="btn-exclude-judge" class="btn-judge-exclude" onclick="excludeCurrentWord()">🚫除外</button>
         </div>
       </div>
 
@@ -1191,7 +1188,7 @@
       </div>
 
       <div class="footer-info">
-        <div class="footer-line">バージョン: v1.2.2</div>
+        <div class="footer-line">バージョン: v1.2.3</div>
         <div class="footer-line">保存キー: tango_kioku_app_state_v1</div>
       </div>
     </section>
@@ -1282,8 +1279,9 @@
 /* =========================================================
    1. 定数 & NGSLベース内蔵300語 (完全版・簡潔な日本語訳)
    ========================================================= */
-const APP_VERSION = "1.2.2";
+const APP_VERSION = "1.2.3";
 const STORAGE_KEY = "tango_kioku_app_state_v1";
+const PRE_RESTORE_KEY = "tango_kioku_pre_restore_v1";
 const SESSION_SIZE = 30;
 
 const BASE_WORDS = [
@@ -1590,7 +1588,7 @@ const BASE_WORDS = [
 ];
 
 /* =========================================================
-   2. 状態管理 & localStorage 安全読み書き
+   2. 状態管理 & localStorage 安全読み書き (正規化・再発防止)
    ========================================================= */
 function createDefaultState() {
   return {
@@ -1606,6 +1604,97 @@ function createDefaultState() {
       fontSize: "large"
     }
   };
+}
+
+function toSafeInt(val) {
+  const n = Number(val);
+  return (Number.isFinite(n) && n >= 0) ? Math.floor(n) : 0;
+}
+
+function toDailyCount(val) {
+  if (typeof val === "number" || typeof val === "string") {
+    return toSafeInt(val);
+  }
+  if (val && typeof val === "object" && !Array.isArray(val)) {
+    const keys = ["count", "total", "answered", "studied", "done", "num"];
+    for (const k of keys) {
+      if (val[k] !== undefined && val[k] !== null && val[k] !== "") {
+        const n = Number(val[k]);
+        if (Number.isFinite(n) && n >= 0) return Math.floor(n);
+      }
+    }
+    if (val.correct !== undefined || val.wrong !== undefined) {
+      return toSafeInt(val.correct) + toSafeInt(val.wrong);
+    }
+  }
+  return 0;
+}
+
+function isPlainObject(v) {
+  return Boolean(v && typeof v === "object" && !Array.isArray(v));
+}
+
+function normalizeState(parsed) {
+  const def = createDefaultState();
+  if (!isPlainObject(parsed)) return def;
+
+  const merged = Object.assign({}, parsed);
+  merged.version = APP_VERSION;
+
+  merged.excludedIds = Array.isArray(parsed.excludedIds)
+    ? Array.from(new Set(parsed.excludedIds.filter(id => typeof id === "string" && id.length > 0)))
+    : [];
+
+  const normStats = {};
+  if (isPlainObject(parsed.wordStats)) {
+    for (const [id, st] of Object.entries(parsed.wordStats)) {
+      if (!isPlainObject(st)) continue;
+      const correct = toSafeInt(st.correct);
+      const wrong = toSafeInt(st.wrong);
+      const streak = toSafeInt(st.streak);
+      const lastSeen = toSafeInt(st.lastSeen);
+      const mastered = (typeof st.mastered === "boolean")
+        ? st.mastered
+        : (streak >= 2 || correct > wrong);
+      normStats[id] = Object.assign({}, st, { correct, wrong, streak, lastSeen, mastered });
+    }
+  }
+  merged.wordStats = normStats;
+
+  const normDaily = {};
+  if (isPlainObject(parsed.dailyLog)) {
+    for (const [key, val] of Object.entries(parsed.dailyLog)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(key)) {
+        normDaily[key] = toDailyCount(val);
+      }
+    }
+  }
+  merged.dailyLog = normDaily;
+
+  merged.customWords = Array.isArray(parsed.customWords)
+    ? parsed.customWords.filter(w =>
+        isPlainObject(w) &&
+        typeof w.id === "string" && w.id.length > 0 &&
+        typeof w.en === "string" && w.en.trim().length > 0 &&
+        typeof w.ja === "string" && w.ja.trim().length > 0
+      )
+    : [];
+
+  merged.settings = Object.assign({}, def.settings, isPlainObject(parsed.settings) ? parsed.settings : {});
+  if (!["normal", "large", "xlarge"].includes(merged.settings.fontSize)) {
+    merged.settings.fontSize = "large";
+  }
+  if (![0.6, 0.8, 1.0].includes(Number(merged.settings.speed))) {
+    merged.settings.speed = 0.8;
+  } else {
+    merged.settings.speed = Number(merged.settings.speed);
+  }
+  if (merged.settings.mode !== "en-ja" && merged.settings.mode !== "ja-en") {
+    merged.settings.mode = "en-ja";
+  }
+  merged.settings.autoSpeak = Boolean(merged.settings.autoSpeak);
+
+  return merged;
 }
 
 let state = loadState();
@@ -1629,28 +1718,11 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return def;
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return def;
-    // 既存データの未知プロパティを保持したまま安全にマージ
-    const merged = Object.assign({}, parsed);
-    merged.version = APP_VERSION;
-    merged.excludedIds = Array.isArray(parsed.excludedIds) ? parsed.excludedIds.slice() : [];
-    merged.wordStats = (parsed.wordStats && typeof parsed.wordStats === "object") ? parsed.wordStats : {};
-    merged.dailyLog = (parsed.dailyLog && typeof parsed.dailyLog === "object") ? parsed.dailyLog : {};
-    merged.customWords = Array.isArray(parsed.customWords) ? parsed.customWords.slice() : [];
-    merged.settings = Object.assign({}, def.settings, parsed.settings || {});
-    if (!["normal", "large", "xlarge"].includes(merged.settings.fontSize)) {
-      merged.settings.fontSize = "large";
+    const normalized = normalizeState(parsed);
+    if (JSON.stringify(parsed) !== JSON.stringify(normalized)) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
     }
-    if (![0.6, 0.8, 1.0].includes(Number(merged.settings.speed))) {
-      merged.settings.speed = 0.8;
-    } else {
-      merged.settings.speed = Number(merged.settings.speed);
-    }
-    if (merged.settings.mode !== "en-ja" && merged.settings.mode !== "ja-en") {
-      merged.settings.mode = "en-ja";
-    }
-    merged.settings.autoSpeak = Boolean(merged.settings.autoSpeak);
-    return merged;
+    return normalized;
   } catch (e) {
     console.warn("loadState error:", e);
     return def;
@@ -1692,7 +1764,6 @@ function fitSingleLine(el, maxPx, minPx) {
   el.style.whiteSpace = "nowrap";
   let size = maxPx;
   el.style.fontSize = size + "px";
-  // 描画領域の幅が0のときはスキップ
   const maxWidth = el.clientWidth;
   if (maxWidth <= 0) return;
   while (el.scrollWidth > maxWidth && size > minPx) {
@@ -1809,13 +1880,12 @@ function calcStreak() {
   let streak = 0;
   const d = new Date();
   const todayKey = getTodayKey();
-  // 今日まだ0問なら昨日から数える
-  if (!state.dailyLog[todayKey] || state.dailyLog[todayKey] === 0) {
+  if (toDailyCount(state.dailyLog[todayKey]) === 0) {
     d.setDate(d.getDate() - 1);
   }
   for (let i = 0; i < 365; i++) {
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    if (state.dailyLog[key] && state.dailyLog[key] > 0) {
+    if (toDailyCount(state.dailyLog[key]) > 0) {
       streak++;
       d.setDate(d.getDate() - 1);
     } else {
@@ -1834,7 +1904,7 @@ function renderHome() {
   document.getElementById("home-mode-ja-en").classList.toggle("active", !isEnJa);
 
   const today = getTodayKey();
-  document.getElementById("stat-today").textContent = String(state.dailyLog[today] || 0);
+  document.getElementById("stat-today").textContent = String(toDailyCount(state.dailyLog[today]));
   document.getElementById("stat-streak").textContent = `${calcStreak()}日`;
 
   let mastered = 0;
@@ -1852,7 +1922,6 @@ function renderCalendar() {
   grid.innerHTML = "";
   const today = new Date();
   const todayKey = getTodayKey();
-  // 28日分を表示 (今週の土曜日を終端にする)
   const endOffset = 6 - today.getDay();
   const endDate = new Date(today);
   endDate.setDate(today.getDate() + endOffset);
@@ -1864,7 +1933,7 @@ function renderCalendar() {
     const d = new Date(startDate);
     d.setDate(startDate.getDate() + i);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const count = state.dailyLog[key] || 0;
+    const count = toDailyCount(state.dailyLog[key]);
 
     const cell = document.createElement("div");
     cell.className = "cal-cell";
@@ -1879,7 +1948,7 @@ function renderCalendar() {
 }
 
 /* =========================================================
-   7. 学習セッション (30問)
+   7. 学習セッション (30問・完全ランダム抽出)
    ========================================================= */
 function shuffleArray(arr) {
   const a = arr.slice();
@@ -1898,27 +1967,8 @@ function startStudySession() {
     return;
   }
 
-  // 苦手単語 & 未学習単語を優先抽出
-  const weak = [];
-  const unseen = [];
-  const others = [];
-
-  for (const w of active) {
-    const st = state.wordStats[w.id];
-    if (!st) {
-      unseen.push(w);
-    } else if ((st.wrong || 0) > (st.correct || 0) || !st.mastered) {
-      weak.push(w);
-    } else {
-      others.push(w);
-    }
-  }
-
-  const pool = [
-    ...shuffleArray(weak),
-    ...shuffleArray(unseen),
-    ...shuffleArray(others)
-  ];
+  // 除外済み以外の全単語から毎回ランダムで30問を選ぶ
+  const pool = shuffleArray(active);
 
   session.queue = pool.slice(0, Math.min(SESSION_SIZE, pool.length));
   session.index = 0;
@@ -1991,12 +2041,13 @@ function answerCard(isCorrect) {
   const word = session.queue[session.index];
   if (!word) return;
 
-  const st = state.wordStats[word.id] || {
-    correct: 0,
-    wrong: 0,
-    streak: 0,
-    lastSeen: 0,
-    mastered: false
+  const prev = isPlainObject(state.wordStats[word.id]) ? state.wordStats[word.id] : {};
+  const st = {
+    correct: toSafeInt(prev.correct),
+    wrong: toSafeInt(prev.wrong),
+    streak: toSafeInt(prev.streak),
+    lastSeen: toSafeInt(prev.lastSeen),
+    mastered: Boolean(prev.mastered)
   };
 
   if (isCorrect) {
@@ -2016,7 +2067,7 @@ function answerCard(isCorrect) {
   state.wordStats[word.id] = st;
 
   const today = getTodayKey();
-  state.dailyLog[today] = (state.dailyLog[today] || 0) + 1;
+  state.dailyLog[today] = toDailyCount(state.dailyLog[today]) + 1;
 
   saveState();
   session.index += 1;
@@ -2037,7 +2088,6 @@ function excludeCurrentWord() {
     index: session.index
   };
 
-  // キューから取り除いて即座に次へ
   session.queue.splice(session.index, 1);
   showToast(`「${word.en}」を除外`, true);
 
@@ -2056,7 +2106,6 @@ function undoLastExclude() {
 
   hideToastImmediate();
 
-  // 学習中なら元の位置へ戻す
   if (currentTab === "study") {
     const insertPos = Math.min(index, session.queue.length);
     session.queue.splice(insertPos, 0, word);
@@ -2126,9 +2175,9 @@ function renderList() {
     items = all.filter(w => {
       if (ex.has(w.id)) return false;
       const st = state.wordStats[w.id];
-      return st && st.wrong > 0 && !st.mastered;
+      return st && toSafeInt(st.wrong) > 0 && !st.mastered;
     });
-    items.sort((a, b) => (state.wordStats[b.id].wrong || 0) - (state.wordStats[a.id].wrong || 0));
+    items.sort((a, b) => toSafeInt(state.wordStats[b.id].wrong) - toSafeInt(state.wordStats[a.id].wrong));
   } else {
     items = all.filter(w => ex.has(w.id));
     document.getElementById("btn-restore-all").classList.toggle("hidden", items.length === 0);
@@ -2277,16 +2326,24 @@ function handleJSONFile(event) {
   reader.onload = () => {
     try {
       const parsed = JSON.parse(String(reader.result));
-      if (!parsed || typeof parsed !== "object") throw new Error("invalid");
-      pendingRestoreData = parsed;
+      if (!isPlainObject(parsed)) throw new Error("invalid");
+      const hasKnownField =
+        isPlainObject(parsed.wordStats) ||
+        isPlainObject(parsed.dailyLog) ||
+        Array.isArray(parsed.excludedIds) ||
+        Array.isArray(parsed.customWords) ||
+        isPlainObject(parsed.settings);
+      if (!hasKnownField) throw new Error("not_backup");
+
+      const normalized = normalizeState(parsed);
+      pendingRestoreData = normalized;
 
       const curLearned = Object.keys(state.wordStats || {}).length;
-      const newLearned = parsed.wordStats && typeof parsed.wordStats === "object"
-        ? Object.keys(parsed.wordStats).length : 0;
+      const newLearned = Object.keys(normalized.wordStats || {}).length;
       const curEx = (state.excludedIds || []).length;
-      const newEx = Array.isArray(parsed.excludedIds) ? parsed.excludedIds.length : 0;
+      const newEx = (normalized.excludedIds || []).length;
       const curCus = (state.customWords || []).length;
-      const newCus = Array.isArray(parsed.customWords) ? parsed.customWords.length : 0;
+      const newCus = (normalized.customWords || []).length;
 
       document.getElementById("cmp-cur-learned").textContent = String(curLearned);
       document.getElementById("cmp-new-learned").textContent = String(newLearned);
@@ -2305,15 +2362,12 @@ function handleJSONFile(event) {
 
 function confirmRestoreJSON() {
   if (!pendingRestoreData) return;
-  const p = pendingRestoreData;
-  const def = createDefaultState();
-  state = Object.assign({}, p);
-  state.version = APP_VERSION;
-  state.excludedIds = Array.isArray(p.excludedIds) ? p.excludedIds.slice() : [];
-  state.wordStats = (p.wordStats && typeof p.wordStats === "object") ? p.wordStats : {};
-  state.dailyLog = (p.dailyLog && typeof p.dailyLog === "object") ? p.dailyLog : {};
-  state.customWords = Array.isArray(p.customWords) ? p.customWords.slice() : [];
-  state.settings = Object.assign({}, def.settings, p.settings || {});
+  try {
+    localStorage.setItem(PRE_RESTORE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn("pre-restore backup skipped:", e);
+  }
+  state = normalizeState(pendingRestoreData);
   saveState();
   applyFontSizeAttr();
   pendingRestoreData = null;
@@ -2465,4 +2519,3 @@ window.onload = function () {
 </script>
 </body>
 </html>
-```
