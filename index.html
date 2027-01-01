@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1e1b4b">
-<title>Tango-kioku v1.2.7</title>
+<title>Tango-kioku v1.2.8</title>
 <style>
   /* =========================================================
      1. デザイントークン & 文字サイズ変数 (標準 / 大 / 特大)
@@ -1146,7 +1146,7 @@
       <div class="home-header">
         <div class="app-title">Tango-kioku</div>
         <div class="header-badges">
-          <span class="badge badge-indigo">v1.2.7</span>
+          <span class="badge badge-indigo">v1.2.8</span>
           <span id="home-active-count" class="badge badge-outline">300語</span>
         </div>
       </div>
@@ -1236,7 +1236,7 @@
         <!-- フラッシュカード -->
         <div id="flashcard" class="flashcard" onclick="revealAnswer()">
           <span id="card-badge" class="badge badge-soft card-badge">英語</span>
-          <!-- 品詞（動詞など）マーク -->
+          <!-- 品詞（動詞・名詞・形容詞・副詞等）マーク -->
           <span id="card-pos-badge" class="badge badge-pos-verb card-pos-badge hidden">動詞</span>
 
           <div class="fit-wrap" style="margin-top: 22px;">
@@ -1358,7 +1358,7 @@
       </div>
 
       <div class="footer-info">
-        <div class="footer-line">バージョン: v1.2.7</div>
+        <div class="footer-line">バージョン: v1.2.8</div>
         <div class="footer-line">保存キー: tango_kioku_app_state_v1</div>
       </div>
     </section>
@@ -1449,7 +1449,7 @@
 /* =========================================================
    1. 定数 & NGSLベース内蔵300語 (完全版・簡潔な日本語訳)
    ========================================================= */
-const APP_VERSION = "1.2.7";
+const APP_VERSION = "1.2.8";
 const STORAGE_KEY = "tango_kioku_app_state_v1";
 const PRE_RESTORE_KEY = "tango_kioku_pre_restore_v1";
 const SESSION_SIZE = 30;
@@ -1761,28 +1761,50 @@ const BASE_WORDS = [
 /* =========================================================
    2. 品詞判定・日付ユーティリティ・状態管理
    ========================================================= */
-// 単語の品詞ラベルを返す (内蔵300語はID区分、CSV追加語は日本語訳の語尾から動詞判定)
+// 単語の品詞ラベルを返す (内蔵300語はID区分、CSV追加語は英単語と日本語訳から全単語を簡易判定)
 function getWordPos(word) {
-  if (!word) return "";
-  if (typeof word.pos === "string" && word.pos.trim()) return word.pos.trim();
+  try {
+    if (!word) return "";
+    if (typeof word.pos === "string" && word.pos.trim()) return word.pos.trim();
 
-  if (typeof word.id === "string" && word.id.startsWith("ngsl_")) {
-    const num = parseInt(word.id.slice(5), 10);
-    if (Number.isFinite(num)) {
-      if (num >= 1 && num <= 130) return "動詞";
-      if (num >= 131 && num <= 190) return "名詞";
-      if (num >= 191 && num <= 250) return "形容詞";
-      if (num >= 251 && num <= 280) return "副詞";
-      if (num >= 281 && num <= 300) return "前置・接続";
+    if (typeof word.id === "string" && word.id.startsWith("ngsl_")) {
+      const num = parseInt(word.id.slice(5), 10);
+      if (Number.isFinite(num)) {
+        if (num >= 1 && num <= 130) return "動詞";
+        if (num >= 131 && num <= 190) return "名詞";
+        if (num >= 191 && num <= 250) return "形容詞";
+        if (num >= 251 && num <= 280) return "副詞";
+        if (num >= 281 && num <= 300) return "前置・接続";
+      }
     }
-  }
 
-  // CSV追加単語向け: 日本語訳の語尾が動詞形なら「動詞」とマーク
-  const ja = String(word.ja || "").trim();
-  if (/(する|る|う|く|ぐ|す|つ|ぬ|ぶ|む)$/.test(ja) && !/(ところ|もの|こと)$/.test(ja)) {
-    return "動詞";
+    const en = String(word.en || "").trim().toLowerCase();
+    const ja = String(word.ja || "").trim();
+
+    // 1. 副詞の簡易判定 (英語の -ly 終わり、または副詞的な日本語訳)
+    if (en.length > 3 && en.endsWith("ly") && !["family", "reply", "apply", "supply", "early", "daily", "lonely", "friendly"].includes(en)) {
+      return "副詞";
+    }
+    if (/^(ついに|ほとんど|ほぼ|すでに|いつも|とても|本当に|特に|とにかく|たぶん|再び|一度|前方へ|下へ|上へ|代わりに)$/.test(ja)) {
+      return "副詞";
+    }
+
+    // 2. 形容詞の簡易判定 (日本語訳の語尾が い / な / 的 / の)
+    if (/(い|な|的|の)$/.test(ja) && !/(ない|たい|ところ|もの|こと|思い|願い|祝い|戦い)$/.test(ja)) {
+      return "形容詞";
+    }
+
+    // 3. 動詞の簡易判定 (日本語訳の語尾が動詞形)
+    if (/(する|る|う|く|ぐ|す|つ|ぬ|ぶ|む)$/.test(ja) && !/(ところ|もの|こと|一つ|二つ|三つ|四つ|五つ|六つ|七つ|八つ|九つ)$/.test(ja)) {
+      return "動詞";
+    }
+
+    // 4. 上記以外は名詞として表示
+    return "名詞";
+  } catch (e) {
+    console.warn("getWordPos error:", e);
+    return "";
   }
-  return "";
 }
 
 function formatDateKey(d) {
@@ -2348,7 +2370,7 @@ function renderCard() {
   const isEnJa = state.settings.mode === "en-ja";
   document.getElementById("card-badge").textContent = isEnJa ? "英語" : "日本語";
 
-  // 品詞（動詞など）マークの表示更新
+  // 品詞（動詞・名詞・形容詞・副詞等）マークの表示更新
   const posEl = document.getElementById("card-pos-badge");
   const posLabel = getWordPos(word);
   if (posLabel) {
