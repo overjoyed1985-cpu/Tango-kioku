@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1e1b4b">
-<title>Tango-kioku v1.2.3</title>
+<title>Tango-kioku v1.2.5</title>
 <style>
   /* =========================================================
      1. デザイントークン & 文字サイズ変数 (標準 / 大 / 特大)
@@ -345,6 +345,53 @@
     justify-content: center;
   }
 
+  /* 復習モード専用 3列ボタン */
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .btn-review {
+    height: 58px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--indigo-border);
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+  }
+
+  .btn-review-title {
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .btn-review-count {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-2);
+    line-height: 1.1;
+  }
+
+  .btn-review.crimson-tone {
+    border-color: var(--crimson-border);
+    background: var(--crimson-soft);
+    color: var(--crimson);
+  }
+
+  .btn-review.amber-tone {
+    border-color: var(--amber);
+    background: var(--amber-soft);
+    color: #92400e;
+  }
+
   /* 2分割・3分割セグメント切替 */
   .seg-2 {
     display: grid;
@@ -480,6 +527,40 @@
   .cal-cell.lv2 { background: #6366f1; border-color: #4338ca; color: #ffffff; }
   .cal-cell.lv3 { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
   .cal-cell.today { outline: 3px solid var(--crimson); outline-offset: -1px; }
+
+  /* 学習記録カレンダー凡例 (折り返し禁止) */
+  .cal-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1.5px solid var(--border);
+  }
+
+  .cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  .cal-legend-box {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    flex-shrink: 0;
+  }
+
+  .cal-legend-box.lv1 { background: #c7d2fe; border-color: #818cf8; }
+  .cal-legend-box.lv2 { background: #6366f1; border-color: #4338ca; }
+  .cal-legend-box.lv3 { background: var(--indigo); border-color: var(--indigo); }
 
   /* =========================================================
      4. 学習画面
@@ -1011,7 +1092,7 @@
       <div class="home-header">
         <div class="app-title">Tango-kioku</div>
         <div class="header-badges">
-          <span class="badge badge-indigo">v1.2.3</span>
+          <span class="badge badge-indigo">v1.2.5</span>
           <span id="home-active-count" class="badge badge-outline">300語</span>
         </div>
       </div>
@@ -1021,7 +1102,23 @@
           <button id="home-mode-en-ja" class="seg-btn active" onclick="setMode('en-ja')">英 → 日</button>
           <button id="home-mode-ja-en" class="seg-btn" onclick="setMode('ja-en')">日 → 英</button>
         </div>
-        <button class="btn-primary" onclick="startStudySession()">30問スタート</button>
+        <button class="btn-primary" onclick="startStudySession('all')">30問スタート</button>
+
+        <!-- 復習専用モード3種 (すべてランダム出題) -->
+        <div class="review-grid">
+          <button class="btn-review crimson-tone" onclick="startStudySession('today_wrong')">
+            <span class="btn-review-title">今日のミス</span>
+            <span id="count-today-wrong" class="btn-review-count">0語</span>
+          </button>
+          <button class="btn-review" onclick="startStudySession('only_wrong')">
+            <span class="btn-review-title">未正解ミス</span>
+            <span id="count-only-wrong" class="btn-review-count">0語</span>
+          </button>
+          <button class="btn-review amber-tone" onclick="startStudySession('mixed')">
+            <span class="btn-review-title">正誤混在</span>
+            <span id="count-mixed" class="btn-review-count">0語</span>
+          </button>
+        </div>
       </div>
 
       <div class="stats-grid">
@@ -1054,6 +1151,12 @@
           <div class="cal-wd sat">土</div>
         </div>
         <div id="cal-grid" class="cal-grid"></div>
+        <div class="cal-legend" aria-label="学習記録の凡例">
+          <div class="cal-legend-item"><span class="cal-legend-box"></span><span>0問</span></div>
+          <div class="cal-legend-item"><span class="cal-legend-box lv1"></span><span>1〜14</span></div>
+          <div class="cal-legend-item"><span class="cal-legend-box lv2"></span><span>15〜29</span></div>
+          <div class="cal-legend-item"><span class="cal-legend-box lv3"></span><span>30〜</span></div>
+        </div>
       </div>
     </section>
 
@@ -1063,6 +1166,7 @@
       <div id="study-active" style="display:flex; flex-direction:column; gap:12px;">
         <div class="study-topbar">
           <button class="btn-outline-dark" onclick="switchTab('home')">終了</button>
+          <span id="study-mode-badge" class="badge badge-soft">通常30問</span>
           <div id="study-progress-text" class="study-progress-text">1 / 30</div>
         </div>
 
@@ -1115,7 +1219,7 @@
 
       <!-- セッション完了UI -->
       <div id="study-done" class="card done-card hidden">
-        <div class="done-title">30問完了</div>
+        <div id="done-title" class="done-title">30問完了</div>
         <div class="stats-grid">
           <div class="stat-card" style="border-color: var(--emerald);">
             <div id="done-correct" class="stat-num" style="color: var(--emerald);">0</div>
@@ -1130,7 +1234,7 @@
             <div class="stat-lbl">正答率</div>
           </div>
         </div>
-        <button class="btn-primary" onclick="startStudySession()">もう一回</button>
+        <button id="btn-done-retry" class="btn-primary" onclick="startStudySession(session.filterType)">新しい30問</button>
         <button class="btn-secondary" onclick="switchTab('home')">ホームへ</button>
         <button class="btn-outline-dark" style="width:100%; height:50px; font-size:18px;" onclick="exportJSON()">JSON保存</button>
       </div>
@@ -1188,7 +1292,7 @@
       </div>
 
       <div class="footer-info">
-        <div class="footer-line">バージョン: v1.2.3</div>
+        <div class="footer-line">バージョン: v1.2.5</div>
         <div class="footer-line">保存キー: tango_kioku_app_state_v1</div>
       </div>
     </section>
@@ -1279,7 +1383,7 @@
 /* =========================================================
    1. 定数 & NGSLベース内蔵300語 (完全版・簡潔な日本語訳)
    ========================================================= */
-const APP_VERSION = "1.2.3";
+const APP_VERSION = "1.2.5";
 const STORAGE_KEY = "tango_kioku_app_state_v1";
 const PRE_RESTORE_KEY = "tango_kioku_pre_restore_v1";
 const SESSION_SIZE = 30;
@@ -1588,8 +1692,36 @@ const BASE_WORDS = [
 ];
 
 /* =========================================================
-   2. 状態管理 & localStorage 安全読み書き (正規化・再発防止)
+   2. 日付ユーティリティ & 状態管理 (正規化・初回移行処理)
    ========================================================= */
+function formatDateKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getTodayKey() {
+  return formatDateKey(new Date());
+}
+
+// 昨日の日付キー (YYYY-MM-DD) を返す
+function getYesterdayKey() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return formatDateKey(d);
+}
+
+// タイムスタンプ(ms)から日付キー (YYYY-MM-DD) を返す
+function getDateKeyFromTimestamp(ts) {
+  if (!Number.isFinite(ts) || ts <= 0) return "";
+  try {
+    return formatDateKey(new Date(ts));
+  } catch (e) {
+    return "";
+  }
+}
+
 function createDefaultState() {
   return {
     version: APP_VERSION,
@@ -1597,6 +1729,9 @@ function createDefaultState() {
     wordStats: {},
     dailyLog: {},
     customWords: [],
+    migrations: {
+      shiftedTodayWrongToYesterday_v125: true
+    },
     settings: {
       mode: "en-ja",
       speed: 0.8,
@@ -1634,6 +1769,7 @@ function isPlainObject(v) {
   return Boolean(v && typeof v === "object" && !Array.isArray(v));
 }
 
+// 読み込んだ状態オブジェクトを安全に正規化する
 function normalizeState(parsed) {
   const def = createDefaultState();
   if (!isPlainObject(parsed)) return def;
@@ -1656,7 +1792,11 @@ function normalizeState(parsed) {
       const mastered = (typeof st.mastered === "boolean")
         ? st.mastered
         : (streak >= 2 || correct > wrong);
-      normStats[id] = Object.assign({}, st, { correct, wrong, streak, lastSeen, mastered });
+      // 最後に間違えた日付 (YYYY-MM-DD) を正規化して保持
+      const lastWrongDate = (typeof st.lastWrongDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st.lastWrongDate))
+        ? st.lastWrongDate
+        : "";
+      normStats[id] = Object.assign({}, st, { correct, wrong, streak, lastSeen, mastered, lastWrongDate });
     }
   }
   merged.wordStats = normStats;
@@ -1680,6 +1820,11 @@ function normalizeState(parsed) {
       )
     : [];
 
+  // マイグレーション管理オブジェクトを保持
+  merged.migrations = isPlainObject(parsed.migrations)
+    ? Object.assign({}, parsed.migrations)
+    : {};
+
   merged.settings = Object.assign({}, def.settings, isPlainObject(parsed.settings) ? parsed.settings : {});
   if (!["normal", "large", "xlarge"].includes(merged.settings.fontSize)) {
     merged.settings.fontSize = "large";
@@ -1697,10 +1842,45 @@ function normalizeState(parsed) {
   return merged;
 }
 
+// v1.2.5 初回移行処理: 現時点で今日間違えた記録を昨日の日付に変更する
+function runOneTimeMigrations(stObj) {
+  let changed = false;
+  try {
+    if (!isPlainObject(stObj.migrations)) {
+      stObj.migrations = {};
+      changed = true;
+    }
+    if (!stObj.migrations.shiftedTodayWrongToYesterday_v125) {
+      const todayKey = getTodayKey();
+      const yesterdayKey = getYesterdayKey();
+      for (const st of Object.values(stObj.wordStats || {})) {
+        if (!isPlainObject(st)) continue;
+        // すでに今日間違えた扱い、またはlastSeenが今日でwrong>0の単語を昨日の日付に変更
+        if (st.lastWrongDate === todayKey) {
+          st.lastWrongDate = yesterdayKey;
+          changed = true;
+        } else if (toSafeInt(st.wrong) > 0 && !st.lastWrongDate) {
+          const seenKey = getDateKeyFromTimestamp(toSafeInt(st.lastSeen));
+          if (seenKey === todayKey) {
+            st.lastWrongDate = yesterdayKey;
+            changed = true;
+          }
+        }
+      }
+      stObj.migrations.shiftedTodayWrongToYesterday_v125 = true;
+      changed = true;
+    }
+  } catch (e) {
+    console.warn("migration error:", e);
+  }
+  return changed;
+}
+
 let state = loadState();
 let currentTab = "home";
 let listTab = "weak";
 let session = {
+  filterType: "all", // "all" | "today_wrong" | "only_wrong" | "mixed"
   queue: [],
   index: 0,
   revealed: false,
@@ -1719,7 +1899,8 @@ function loadState() {
     if (!raw) return def;
     const parsed = JSON.parse(raw);
     const normalized = normalizeState(parsed);
-    if (JSON.stringify(parsed) !== JSON.stringify(normalized)) {
+    const migrated = runOneTimeMigrations(normalized);
+    if (migrated || JSON.stringify(parsed) !== JSON.stringify(normalized)) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
     }
     return normalized;
@@ -1748,12 +1929,40 @@ function getActiveWords() {
   return getAllWords().filter(w => !ex.has(w.id));
 }
 
-function getTodayKey() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+// 出題モード別に該当単語を抽出する
+function getFilteredWords(filterType) {
+  const active = getActiveWords();
+  const todayKey = getTodayKey();
+
+  if (filterType === "today_wrong") {
+    // 当日に間違えた単語のみ
+    return active.filter(w => {
+      const st = state.wordStats[w.id];
+      return st && st.lastWrongDate === todayKey;
+    });
+  }
+  if (filterType === "only_wrong") {
+    // 過去間違えたことがあり、一度も正解していない単語のみ
+    return active.filter(w => {
+      const st = state.wordStats[w.id];
+      return st && toSafeInt(st.wrong) > 0 && toSafeInt(st.correct) === 0;
+    });
+  }
+  if (filterType === "mixed") {
+    // 正解と間違いの両方がある単語のみ
+    return active.filter(w => {
+      const st = state.wordStats[w.id];
+      return st && toSafeInt(st.wrong) > 0 && toSafeInt(st.correct) > 0;
+    });
+  }
+  return active;
+}
+
+function getFilterLabel(filterType) {
+  if (filterType === "today_wrong") return "今日のミス";
+  if (filterType === "only_wrong") return "未正解ミス";
+  if (filterType === "mixed") return "正誤混在";
+  return "通常30問";
 }
 
 /* =========================================================
@@ -1863,7 +2072,7 @@ function openStudyFromNav() {
   if (session.queue.length > 0 && session.index < session.queue.length) {
     switchTab("study");
   } else {
-    startStudySession();
+    startStudySession("all");
   }
 }
 
@@ -1884,7 +2093,7 @@ function calcStreak() {
     d.setDate(d.getDate() - 1);
   }
   for (let i = 0; i < 365; i++) {
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const key = formatDateKey(d);
     if (toDailyCount(state.dailyLog[key]) > 0) {
       streak++;
       d.setDate(d.getDate() - 1);
@@ -1902,6 +2111,11 @@ function renderHome() {
   const isEnJa = state.settings.mode === "en-ja";
   document.getElementById("home-mode-en-ja").classList.toggle("active", isEnJa);
   document.getElementById("home-mode-ja-en").classList.toggle("active", !isEnJa);
+
+  // 復習モード3種の該当語数を更新
+  document.getElementById("count-today-wrong").textContent = `${getFilteredWords("today_wrong").length}語`;
+  document.getElementById("count-only-wrong").textContent = `${getFilteredWords("only_wrong").length}語`;
+  document.getElementById("count-mixed").textContent = `${getFilteredWords("mixed").length}語`;
 
   const today = getTodayKey();
   document.getElementById("stat-today").textContent = String(toDailyCount(state.dailyLog[today]));
@@ -1932,7 +2146,7 @@ function renderCalendar() {
   for (let i = 0; i < 28; i++) {
     const d = new Date(startDate);
     d.setDate(startDate.getDate() + i);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const key = formatDateKey(d);
     const count = toDailyCount(state.dailyLog[key]);
 
     const cell = document.createElement("div");
@@ -1948,7 +2162,7 @@ function renderCalendar() {
 }
 
 /* =========================================================
-   7. 学習セッション (30問・完全ランダム抽出)
+   7. 学習セッション (モード別・完全ランダム抽出)
    ========================================================= */
 function shuffleArray(arr) {
   const a = arr.slice();
@@ -1959,23 +2173,26 @@ function shuffleArray(arr) {
   return a;
 }
 
-function startStudySession() {
-  const active = getActiveWords();
-  if (active.length === 0) {
-    showToast("出題できる単語がありません", false);
-    switchTab("list");
+function startStudySession(filterType = "all") {
+  const candidates = getFilteredWords(filterType);
+  if (candidates.length === 0) {
+    const label = getFilterLabel(filterType);
+    showToast(`${label}の対象単語がありません`, false);
+    if (filterType === "all") switchTab("list");
     return;
   }
 
-  // 除外済み以外の全単語から毎回ランダムで30問を選ぶ
-  const pool = shuffleArray(active);
+  // どのモードでも対象単語の中から毎回ランダムに最大30問を抽出
+  const pool = shuffleArray(candidates);
 
+  session.filterType = filterType;
   session.queue = pool.slice(0, Math.min(SESSION_SIZE, pool.length));
   session.index = 0;
   session.revealed = false;
   session.correctCount = 0;
   session.wrongCount = 0;
 
+  document.getElementById("study-mode-badge").textContent = getFilterLabel(filterType);
   document.getElementById("study-active").classList.remove("hidden");
   document.getElementById("study-done").classList.add("hidden");
 
@@ -2041,13 +2258,15 @@ function answerCard(isCorrect) {
   const word = session.queue[session.index];
   if (!word) return;
 
+  const today = getTodayKey();
   const prev = isPlainObject(state.wordStats[word.id]) ? state.wordStats[word.id] : {};
   const st = {
     correct: toSafeInt(prev.correct),
     wrong: toSafeInt(prev.wrong),
     streak: toSafeInt(prev.streak),
     lastSeen: toSafeInt(prev.lastSeen),
-    mastered: Boolean(prev.mastered)
+    mastered: Boolean(prev.mastered),
+    lastWrongDate: typeof prev.lastWrongDate === "string" ? prev.lastWrongDate : ""
   };
 
   if (isCorrect) {
@@ -2061,12 +2280,13 @@ function answerCard(isCorrect) {
     st.wrong += 1;
     st.streak = 0;
     st.mastered = false;
+    // 不正解時は当日の日付を記録
+    st.lastWrongDate = today;
     session.wrongCount += 1;
   }
   st.lastSeen = Date.now();
   state.wordStats[word.id] = st;
 
-  const today = getTodayKey();
   state.dailyLog[today] = toDailyCount(state.dailyLog[today]) + 1;
 
   saveState();
@@ -2131,9 +2351,12 @@ function showSessionDone() {
   const total = session.correctCount + session.wrongCount;
   const rate = total > 0 ? Math.round((session.correctCount / total) * 100) : 0;
 
+  document.getElementById("done-title").textContent = `${getFilterLabel(session.filterType)} 完了`;
   document.getElementById("done-correct").textContent = String(session.correctCount);
   document.getElementById("done-wrong").textContent = String(session.wrongCount);
   document.getElementById("done-rate").textContent = `${rate}%`;
+  document.getElementById("btn-done-retry").textContent =
+    session.filterType === "all" ? "新しい30問" : `もう一度（${getFilterLabel(session.filterType)}）`;
 }
 
 function setSpeed(spd) {
@@ -2368,6 +2591,7 @@ function confirmRestoreJSON() {
     console.warn("pre-restore backup skipped:", e);
   }
   state = normalizeState(pendingRestoreData);
+  runOneTimeMigrations(state);
   saveState();
   applyFontSizeAttr();
   pendingRestoreData = null;
