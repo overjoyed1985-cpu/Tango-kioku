@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1e1b4b">
-<title>Tango-kioku v1.2.5</title>
+<title>Tango-kioku v1.2.6</title>
 <style>
   /* =========================================================
      1. デザイントークン & 文字サイズ変数 (標準 / 大 / 特大)
@@ -345,10 +345,10 @@
     justify-content: center;
   }
 
-  /* 復習モード専用 3列ボタン */
+  /* 復習モード専用 2列×2段ボタン */
   .review-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
     margin-top: 10px;
   }
@@ -364,17 +364,17 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    padding: 4px 2px;
+    padding: 4px 4px;
   }
 
   .btn-review-title {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 900;
     line-height: 1.1;
   }
 
   .btn-review-count {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     color: var(--text-2);
     line-height: 1.1;
@@ -384,6 +384,12 @@
     border-color: var(--crimson-border);
     background: var(--crimson-soft);
     color: var(--crimson);
+  }
+
+  .btn-review.emerald-tone {
+    border-color: var(--emerald-border);
+    background: var(--emerald-soft);
+    color: var(--emerald);
   }
 
   .btn-review.amber-tone {
@@ -1092,7 +1098,7 @@
       <div class="home-header">
         <div class="app-title">Tango-kioku</div>
         <div class="header-badges">
-          <span class="badge badge-indigo">v1.2.5</span>
+          <span class="badge badge-indigo">v1.2.6</span>
           <span id="home-active-count" class="badge badge-outline">300語</span>
         </div>
       </div>
@@ -1104,11 +1110,15 @@
         </div>
         <button class="btn-primary" onclick="startStudySession('all')">30問スタート</button>
 
-        <!-- 復習専用モード3種 (すべてランダム出題) -->
+        <!-- 復習専用モード4種 (2列×2段・すべてランダム出題) -->
         <div class="review-grid">
           <button class="btn-review crimson-tone" onclick="startStudySession('today_wrong')">
             <span class="btn-review-title">今日のミス</span>
             <span id="count-today-wrong" class="btn-review-count">0語</span>
+          </button>
+          <button class="btn-review emerald-tone" onclick="startStudySession('forgetting')">
+            <span class="btn-review-title">忘れそう</span>
+            <span id="count-forgetting" class="btn-review-count">0語</span>
           </button>
           <button class="btn-review" onclick="startStudySession('only_wrong')">
             <span class="btn-review-title">未正解ミス</span>
@@ -1292,7 +1302,7 @@
       </div>
 
       <div class="footer-info">
-        <div class="footer-line">バージョン: v1.2.5</div>
+        <div class="footer-line">バージョン: v1.2.6</div>
         <div class="footer-line">保存キー: tango_kioku_app_state_v1</div>
       </div>
     </section>
@@ -1383,10 +1393,11 @@
 /* =========================================================
    1. 定数 & NGSLベース内蔵300語 (完全版・簡潔な日本語訳)
    ========================================================= */
-const APP_VERSION = "1.2.5";
+const APP_VERSION = "1.2.6";
 const STORAGE_KEY = "tango_kioku_app_state_v1";
 const PRE_RESTORE_KEY = "tango_kioku_pre_restore_v1";
 const SESSION_SIZE = 30;
+const MS_PER_DAY = 86400000;
 
 const BASE_WORDS = [
   { id: "ngsl_001", en: "be", ja: "〜である", ex: "I am happy today.", exJa: "今日は嬉しいです。" },
@@ -1722,6 +1733,43 @@ function getDateKeyFromTimestamp(ts) {
   }
 }
 
+// ローカル日付の00:00:00基準で2つの日時の経過日数を返す
+function getElapsedDaysFromTimestamp(ts, nowDate) {
+  if (!Number.isFinite(ts) || ts <= 0) return 0;
+  try {
+    const seen = new Date(ts);
+    const seenDay = new Date(seen.getFullYear(), seen.getMonth(), seen.getDate()).getTime();
+    const todayDay = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+    const diff = Math.floor((todayDay - seenDay) / MS_PER_DAY);
+    return Number.isFinite(diff) ? Math.max(0, diff) : 0;
+  } catch (e) {
+    console.warn("elapsedDays calc error:", e);
+    return 0;
+  }
+}
+
+// エビングハウスの忘却曲線に基づく復習間隔(日数)を返す
+function getReviewIntervalDays(streak) {
+  const s = toSafeInt(streak);
+  if (s === 0) return 1;
+  if (s === 1) return 3;
+  if (s === 2) return 7;
+  if (s === 3) return 14;
+  return 30;
+}
+
+// 案A(復習専用): 学習済みかつ復習期限が到来している単語かを判定する
+function isForgettingWord(st, nowDate) {
+  if (!isPlainObject(st)) return false;
+  const totalAnswers = toSafeInt(st.correct) + toSafeInt(st.wrong);
+  const lastSeen = toSafeInt(st.lastSeen);
+  // 未学習単語は対象外
+  if (totalAnswers === 0 || lastSeen <= 0) return false;
+  const elapsedDays = getElapsedDaysFromTimestamp(lastSeen, nowDate);
+  const intervalDays = getReviewIntervalDays(st.streak);
+  return elapsedDays >= intervalDays;
+}
+
 function createDefaultState() {
   return {
     version: APP_VERSION,
@@ -1792,7 +1840,6 @@ function normalizeState(parsed) {
       const mastered = (typeof st.mastered === "boolean")
         ? st.mastered
         : (streak >= 2 || correct > wrong);
-      // 最後に間違えた日付 (YYYY-MM-DD) を正規化して保持
       const lastWrongDate = (typeof st.lastWrongDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st.lastWrongDate))
         ? st.lastWrongDate
         : "";
@@ -1820,7 +1867,6 @@ function normalizeState(parsed) {
       )
     : [];
 
-  // マイグレーション管理オブジェクトを保持
   merged.migrations = isPlainObject(parsed.migrations)
     ? Object.assign({}, parsed.migrations)
     : {};
@@ -1855,7 +1901,6 @@ function runOneTimeMigrations(stObj) {
       const yesterdayKey = getYesterdayKey();
       for (const st of Object.values(stObj.wordStats || {})) {
         if (!isPlainObject(st)) continue;
-        // すでに今日間違えた扱い、またはlastSeenが今日でwrong>0の単語を昨日の日付に変更
         if (st.lastWrongDate === todayKey) {
           st.lastWrongDate = yesterdayKey;
           changed = true;
@@ -1880,7 +1925,7 @@ let state = loadState();
 let currentTab = "home";
 let listTab = "weak";
 let session = {
-  filterType: "all", // "all" | "today_wrong" | "only_wrong" | "mixed"
+  filterType: "all", // "all" | "today_wrong" | "forgetting" | "only_wrong" | "mixed"
   queue: [],
   index: 0,
   revealed: false,
@@ -1929,27 +1974,28 @@ function getActiveWords() {
   return getAllWords().filter(w => !ex.has(w.id));
 }
 
-// 出題モード別に該当単語を抽出する
+// 出題モード別に該当単語を抽出する (すべて除外済みは対象外)
 function getFilteredWords(filterType) {
   const active = getActiveWords();
-  const todayKey = getTodayKey();
+  const now = new Date();
+  const todayKey = formatDateKey(now);
 
   if (filterType === "today_wrong") {
-    // 当日に間違えた単語のみ
     return active.filter(w => {
       const st = state.wordStats[w.id];
       return st && st.lastWrongDate === todayKey;
     });
   }
+  if (filterType === "forgetting") {
+    return active.filter(w => isForgettingWord(state.wordStats[w.id], now));
+  }
   if (filterType === "only_wrong") {
-    // 過去間違えたことがあり、一度も正解していない単語のみ
     return active.filter(w => {
       const st = state.wordStats[w.id];
       return st && toSafeInt(st.wrong) > 0 && toSafeInt(st.correct) === 0;
     });
   }
   if (filterType === "mixed") {
-    // 正解と間違いの両方がある単語のみ
     return active.filter(w => {
       const st = state.wordStats[w.id];
       return st && toSafeInt(st.wrong) > 0 && toSafeInt(st.correct) > 0;
@@ -1960,6 +2006,7 @@ function getFilteredWords(filterType) {
 
 function getFilterLabel(filterType) {
   if (filterType === "today_wrong") return "今日のミス";
+  if (filterType === "forgetting") return "忘れそう";
   if (filterType === "only_wrong") return "未正解ミス";
   if (filterType === "mixed") return "正誤混在";
   return "通常30問";
@@ -2112,8 +2159,9 @@ function renderHome() {
   document.getElementById("home-mode-en-ja").classList.toggle("active", isEnJa);
   document.getElementById("home-mode-ja-en").classList.toggle("active", !isEnJa);
 
-  // 復習モード3種の該当語数を更新
+  // 復習モード4種の該当語数を更新
   document.getElementById("count-today-wrong").textContent = `${getFilteredWords("today_wrong").length}語`;
+  document.getElementById("count-forgetting").textContent = `${getFilteredWords("forgetting").length}語`;
   document.getElementById("count-only-wrong").textContent = `${getFilteredWords("only_wrong").length}語`;
   document.getElementById("count-mixed").textContent = `${getFilteredWords("mixed").length}語`;
 
@@ -2280,7 +2328,6 @@ function answerCard(isCorrect) {
     st.wrong += 1;
     st.streak = 0;
     st.mastered = false;
-    // 不正解時は当日の日付を記録
     st.lastWrongDate = today;
     session.wrongCount += 1;
   }
