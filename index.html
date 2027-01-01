@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1e1b4b">
-<title>Tango-kioku v1.2.6</title>
+<title>Tango-kioku v1.2.7</title>
 <style>
   /* =========================================================
      1. デザイントークン & 文字サイズ変数 (標準 / 大 / 特大)
@@ -245,6 +245,19 @@
     background: var(--indigo-soft);
     color: var(--indigo);
     border: 1.5px solid var(--indigo-border);
+  }
+
+  /* 品詞マーク用バッジ */
+  .badge-pos-verb {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border: 1.5px solid var(--emerald-border);
+  }
+
+  .badge-pos-other {
+    background: var(--amber-soft);
+    color: #92400e;
+    border: 1.5px solid var(--amber);
   }
 
   .section-title {
@@ -630,6 +643,13 @@
     left: 14px;
   }
 
+  /* カード右上の品詞マーク */
+  .card-pos-badge {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+  }
+
   .fit-wrap {
     width: 100%;
     display: flex;
@@ -677,6 +697,34 @@
     border: 1.5px solid var(--border);
     border-radius: var(--radius-sm);
     text-align: left;
+  }
+
+  .example-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .example-label {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--text-3);
+  }
+
+  .btn-ex-speak {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 2px solid var(--indigo);
+    background: var(--surface);
+    color: var(--indigo);
+    font-size: 14px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
 
   .ex-en {
@@ -1098,7 +1146,7 @@
       <div class="home-header">
         <div class="app-title">Tango-kioku</div>
         <div class="header-badges">
-          <span class="badge badge-indigo">v1.2.6</span>
+          <span class="badge badge-indigo">v1.2.7</span>
           <span id="home-active-count" class="badge badge-outline">300語</span>
         </div>
       </div>
@@ -1161,6 +1209,7 @@
           <div class="cal-wd sat">土</div>
         </div>
         <div id="cal-grid" class="cal-grid"></div>
+        <!-- カレンダーの色の凡例 -->
         <div class="cal-legend" aria-label="学習記録の凡例">
           <div class="cal-legend-item"><span class="cal-legend-box"></span><span>0問</span></div>
           <div class="cal-legend-item"><span class="cal-legend-box lv1"></span><span>1〜14</span></div>
@@ -1187,6 +1236,8 @@
         <!-- フラッシュカード -->
         <div id="flashcard" class="flashcard" onclick="revealAnswer()">
           <span id="card-badge" class="badge badge-soft card-badge">英語</span>
+          <!-- 品詞（動詞など）マーク -->
+          <span id="card-pos-badge" class="badge badge-pos-verb card-pos-badge hidden">動詞</span>
 
           <div class="fit-wrap" style="margin-top: 22px;">
             <span id="card-question" class="fit-text">believe</span>
@@ -1198,7 +1249,12 @@
             <div class="fit-wrap">
               <span id="card-answer" class="fit-text">信じる</span>
             </div>
-            <div class="example-box">
+            <div id="card-example-box" class="example-box">
+              <div class="example-head">
+                <span class="example-label">例文</span>
+                <!-- 例文読み上げボタン (カードクリックの伝播を防止) -->
+                <button id="btn-speak-example" class="btn-ex-speak" onclick="event.stopPropagation(); speakCurrentExample();">🔊 例文</button>
+              </div>
               <div id="card-ex-en" class="ex-en"></div>
               <div id="card-ex-ja" class="ex-ja"></div>
             </div>
@@ -1207,7 +1263,7 @@
 
         <!-- 発音ボタン & 3列スピード選択 -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <button class="btn-secondary" onclick="speakCurrentWord()">🔊 発音</button>
+          <button class="btn-secondary" onclick="speakCurrentWord()">🔊 単語を発音</button>
           <div class="seg-3">
             <button id="speed-0.6" class="speed-btn" onclick="setSpeed(0.6)">超遅 0.6</button>
             <button id="speed-0.8" class="speed-btn" onclick="setSpeed(0.8)">遅め 0.8</button>
@@ -1302,7 +1358,7 @@
       </div>
 
       <div class="footer-info">
-        <div class="footer-line">バージョン: v1.2.6</div>
+        <div class="footer-line">バージョン: v1.2.7</div>
         <div class="footer-line">保存キー: tango_kioku_app_state_v1</div>
       </div>
     </section>
@@ -1393,7 +1449,7 @@
 /* =========================================================
    1. 定数 & NGSLベース内蔵300語 (完全版・簡潔な日本語訳)
    ========================================================= */
-const APP_VERSION = "1.2.6";
+const APP_VERSION = "1.2.7";
 const STORAGE_KEY = "tango_kioku_app_state_v1";
 const PRE_RESTORE_KEY = "tango_kioku_pre_restore_v1";
 const SESSION_SIZE = 30;
@@ -1703,8 +1759,32 @@ const BASE_WORDS = [
 ];
 
 /* =========================================================
-   2. 日付ユーティリティ & 状態管理 (正規化・初回移行処理)
+   2. 品詞判定・日付ユーティリティ・状態管理
    ========================================================= */
+// 単語の品詞ラベルを返す (内蔵300語はID区分、CSV追加語は日本語訳の語尾から動詞判定)
+function getWordPos(word) {
+  if (!word) return "";
+  if (typeof word.pos === "string" && word.pos.trim()) return word.pos.trim();
+
+  if (typeof word.id === "string" && word.id.startsWith("ngsl_")) {
+    const num = parseInt(word.id.slice(5), 10);
+    if (Number.isFinite(num)) {
+      if (num >= 1 && num <= 130) return "動詞";
+      if (num >= 131 && num <= 190) return "名詞";
+      if (num >= 191 && num <= 250) return "形容詞";
+      if (num >= 251 && num <= 280) return "副詞";
+      if (num >= 281 && num <= 300) return "前置・接続";
+    }
+  }
+
+  // CSV追加単語向け: 日本語訳の語尾が動詞形なら「動詞」とマーク
+  const ja = String(word.ja || "").trim();
+  if (/(する|る|う|く|ぐ|す|つ|ぬ|ぶ|む)$/.test(ja) && !/(ところ|もの|こと)$/.test(ja)) {
+    return "動詞";
+  }
+  return "";
+}
+
 function formatDateKey(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -1716,14 +1796,12 @@ function getTodayKey() {
   return formatDateKey(new Date());
 }
 
-// 昨日の日付キー (YYYY-MM-DD) を返す
 function getYesterdayKey() {
   const d = new Date();
   d.setDate(d.getDate() - 1);
   return formatDateKey(d);
 }
 
-// タイムスタンプ(ms)から日付キー (YYYY-MM-DD) を返す
 function getDateKeyFromTimestamp(ts) {
   if (!Number.isFinite(ts) || ts <= 0) return "";
   try {
@@ -1733,7 +1811,6 @@ function getDateKeyFromTimestamp(ts) {
   }
 }
 
-// ローカル日付の00:00:00基準で2つの日時の経過日数を返す
 function getElapsedDaysFromTimestamp(ts, nowDate) {
   if (!Number.isFinite(ts) || ts <= 0) return 0;
   try {
@@ -1748,7 +1825,7 @@ function getElapsedDaysFromTimestamp(ts, nowDate) {
   }
 }
 
-// エビングハウスの忘却曲線に基づく復習間隔(日数)を返す
+// エビングハウスの忘却曲線に基づく復習間隔(日数)
 function getReviewIntervalDays(streak) {
   const s = toSafeInt(streak);
   if (s === 0) return 1;
@@ -1758,12 +1835,11 @@ function getReviewIntervalDays(streak) {
   return 30;
 }
 
-// 案A(復習専用): 学習済みかつ復習期限が到来している単語かを判定する
+// 案A(復習専用): 学習済みかつ復習期限が到来している単語かを判定
 function isForgettingWord(st, nowDate) {
   if (!isPlainObject(st)) return false;
   const totalAnswers = toSafeInt(st.correct) + toSafeInt(st.wrong);
   const lastSeen = toSafeInt(st.lastSeen);
-  // 未学習単語は対象外
   if (totalAnswers === 0 || lastSeen <= 0) return false;
   const elapsedDays = getElapsedDaysFromTimestamp(lastSeen, nowDate);
   const intervalDays = getReviewIntervalDays(st.streak);
@@ -1817,7 +1893,6 @@ function isPlainObject(v) {
   return Boolean(v && typeof v === "object" && !Array.isArray(v));
 }
 
-// 読み込んだ状態オブジェクトを安全に正規化する
 function normalizeState(parsed) {
   const def = createDefaultState();
   if (!isPlainObject(parsed)) return def;
@@ -1888,7 +1963,7 @@ function normalizeState(parsed) {
   return merged;
 }
 
-// v1.2.5 初回移行処理: 現時点で今日間違えた記録を昨日の日付に変更する
+// 初回移行処理: 現時点で今日間違えた記録を昨日の日付に変更する
 function runOneTimeMigrations(stObj) {
   let changed = false;
   try {
@@ -2075,6 +2150,16 @@ function speakCurrentWord() {
   if (word) speakText(word.en);
 }
 
+// 現在の単語の例文を読み上げる
+function speakCurrentExample() {
+  const word = session.queue[session.index];
+  if (word && word.ex) {
+    speakText(word.ex);
+  } else {
+    showToast("例文がありません", false);
+  }
+}
+
 /* =========================================================
    5. 画面切替 & 共通UI更新
    ========================================================= */
@@ -2159,7 +2244,6 @@ function renderHome() {
   document.getElementById("home-mode-en-ja").classList.toggle("active", isEnJa);
   document.getElementById("home-mode-ja-en").classList.toggle("active", !isEnJa);
 
-  // 復習モード4種の該当語数を更新
   document.getElementById("count-today-wrong").textContent = `${getFilteredWords("today_wrong").length}語`;
   document.getElementById("count-forgetting").textContent = `${getFilteredWords("forgetting").length}語`;
   document.getElementById("count-only-wrong").textContent = `${getFilteredWords("only_wrong").length}語`;
@@ -2230,7 +2314,6 @@ function startStudySession(filterType = "all") {
     return;
   }
 
-  // どのモードでも対象単語の中から毎回ランダムに最大30問を抽出
   const pool = shuffleArray(candidates);
 
   session.filterType = filterType;
@@ -2264,10 +2347,26 @@ function renderCard() {
 
   const isEnJa = state.settings.mode === "en-ja";
   document.getElementById("card-badge").textContent = isEnJa ? "英語" : "日本語";
+
+  // 品詞（動詞など）マークの表示更新
+  const posEl = document.getElementById("card-pos-badge");
+  const posLabel = getWordPos(word);
+  if (posLabel) {
+    posEl.textContent = posLabel;
+    posEl.classList.remove("hidden", "badge-pos-verb", "badge-pos-other");
+    posEl.classList.add(posLabel === "動詞" ? "badge-pos-verb" : "badge-pos-other");
+  } else {
+    posEl.classList.add("hidden");
+  }
+
   document.getElementById("card-question").textContent = isEnJa ? word.en : word.ja;
   document.getElementById("card-answer").textContent = isEnJa ? word.ja : word.en;
+
+  // 例文と例文読み上げボタンの表示制御
+  const hasEx = Boolean(word.ex && word.ex.trim());
   document.getElementById("card-ex-en").textContent = word.ex || "";
   document.getElementById("card-ex-ja").textContent = word.exJa || "";
+  document.getElementById("card-example-box").classList.toggle("hidden", !hasEx);
 
   document.getElementById("flashcard").classList.remove("revealed");
   document.getElementById("card-hint").classList.remove("hidden");
@@ -2322,6 +2421,10 @@ function answerCard(isCorrect) {
     st.streak += 1;
     if (st.streak >= 2 || st.correct > st.wrong) {
       st.mastered = true;
+    }
+    // 当日ミスした単語を正解した場合は「今日のミス」から外す
+    if (st.lastWrongDate === today) {
+      st.lastWrongDate = "";
     }
     session.correctCount += 1;
   } else {
