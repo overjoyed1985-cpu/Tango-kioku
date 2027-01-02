@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1e1b4b">
-<title>Tango-kioku v1.2.10</title>
+<title>Tango-kioku v1.2.11</title>
 <style>
   /* =========================================================
      1. デザイントークン & 文字サイズ変数 (標準 / 大 / 特大)
@@ -36,6 +36,10 @@
 
     --amber: #f59e0b;
     --amber-soft: #fef3c7;
+
+    --purple: #6d28d9;
+    --purple-soft: #ede9fe;
+    --purple-border: #a78bfa;
 
     --radius: 16px;
     --radius-sm: 12px;
@@ -388,7 +392,7 @@
   }
 
   /* =========================================================
-     3-B. 超にぎやか 復習モード専用 2列×2段ボタン & アニメーション
+     3-B. 超にぎやか 復習モード専用グリッド (上2段×2列 + 下段横長1個)
      ========================================================= */
   .review-grid {
     display: grid;
@@ -415,6 +419,14 @@
     box-shadow: 0 3px 8px rgba(30, 27, 75, 0.12);
   }
 
+  /* 5個目の復習ボタン (横幅いっぱい) */
+  .btn-review-wide {
+    grid-column: span 2;
+    height: 60px;
+    flex-direction: row;
+    gap: 10px;
+  }
+
   .btn-review:active:not(:disabled) {
     transform: translateY(3px) scale(0.98);
     border-bottom-width: 2px;
@@ -438,6 +450,14 @@
     font-weight: 900;
     color: var(--text-2);
     line-height: 1.1;
+  }
+
+  .btn-review-wide .btn-review-count {
+    background: rgba(255, 255, 255, 0.85);
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--purple-border);
+    color: var(--purple);
   }
 
   .btn-emoji {
@@ -472,12 +492,22 @@
     color: #92400e;
   }
 
+  .btn-review.purple-tone {
+    border-color: var(--purple-border);
+    border-bottom-color: #7c3aed;
+    background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%);
+    color: var(--purple);
+  }
+
   /* 各ボタンの超にぎやかアニメーション (1語以上あるとき発動) */
   .anim-rocket {
     animation: rocketFloat 1.4s ease-in-out infinite;
   }
   .btn-review:not(.is-zero).crimson-tone {
     animation: cardPulseRed 2.2s ease-in-out infinite;
+  }
+  .btn-review:not(.is-zero).purple-tone {
+    animation: cardPulsePurple 2.4s ease-in-out infinite;
   }
   .btn-review:not(.is-zero) .anim-fire {
     animation: fireDance 0.9s ease-in-out infinite;
@@ -493,6 +523,9 @@
   .btn-review:not(.is-zero) .anim-spin {
     animation: cycleSpin 2.6s ease-in-out infinite;
   }
+  .btn-review:not(.is-zero) .anim-target {
+    animation: targetPulse 1.4s ease-in-out infinite;
+  }
 
   /* 0語あり仕様: 該当0語のボタンはアニメ停止＆控えめ表示 */
   .btn-review.is-zero {
@@ -507,6 +540,8 @@
 
   .btn-review.is-zero .btn-review-count {
     color: #64748b;
+    border-color: #cbd5e1;
+    background: transparent;
   }
 
   .btn-review.is-zero .btn-emoji {
@@ -535,6 +570,11 @@
     50% { box-shadow: 0 4px 16px rgba(220, 38, 38, 0.36); }
   }
 
+  @keyframes cardPulsePurple {
+    0%, 100% { box-shadow: 0 3px 8px rgba(109, 40, 217, 0.16); }
+    50% { box-shadow: 0 4px 16px rgba(109, 40, 217, 0.34); }
+  }
+
   @keyframes fireDance {
     0%, 100% { transform: scale(1) rotate(-5deg); }
     50% { transform: scale(1.18) rotate(6deg); }
@@ -559,6 +599,11 @@
     0% { transform: rotate(0deg); }
     45% { transform: rotate(360deg); }
     100% { transform: rotate(360deg); }
+  }
+
+  @keyframes targetPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
   }
 
   /* タップ時パーティクル演出 */
@@ -1319,7 +1364,7 @@
       <div class="home-header">
         <div class="app-title">Tango-kioku</div>
         <div class="header-badges">
-          <span class="badge badge-indigo">v1.2.10</span>
+          <span class="badge badge-indigo">v1.2.11</span>
           <span id="home-active-count" class="badge badge-outline">300語</span>
         </div>
       </div>
@@ -1336,7 +1381,7 @@
           <span>30問スタート</span>
         </button>
 
-        <!-- 超にぎやか 復習専用モード4種 (絵文字・0語時はアニメ停止) -->
+        <!-- 超にぎやか 復習専用モード5種 (上2段×2列 + 下段横長1個・0語時はアニメ停止) -->
         <div class="review-grid">
           <button id="btn-mode-today-wrong" class="btn-review crimson-tone" onclick="handleStudyButtonClick(event, 'today_wrong', ['🔥','💥','✨'])">
             <span class="btn-review-top">
@@ -1368,6 +1413,15 @@
               <span class="btn-review-title">正誤混在</span>
             </span>
             <span id="count-mixed" class="btn-review-count">0語</span>
+          </button>
+
+          <!-- 5個目追加: 前日ミスの多い順に出題 (正解でリストから消去) -->
+          <button id="btn-mode-yesterday-wrong" class="btn-review btn-review-wide purple-tone" onclick="handleStudyButtonClick(event, 'yesterday_wrong', ['🎯','💥','✨','⭐'])">
+            <span class="btn-review-top">
+              <span class="btn-emoji anim-target" aria-hidden="true">🎯</span>
+              <span class="btn-review-title">昨日のミス（多い順）</span>
+            </span>
+            <span id="count-yesterday-wrong" class="btn-review-count">0語</span>
           </button>
         </div>
       </div>
@@ -1403,7 +1457,7 @@
           <div class="cal-wd sat">土</div>
         </div>
         <div id="cal-grid" class="cal-grid"></div>
-        <!-- カレンダーの色の凡例 (案A: 完了セット数) -->
+        <!-- カレンダーの色の凡例 (完了セット数) -->
         <div class="cal-legend" aria-label="学習記録の凡例">
           <div class="cal-legend-item"><span class="cal-legend-box"></span><span>0回</span></div>
           <div class="cal-legend-item"><span class="cal-legend-box lv1"></span><span>1回</span></div>
@@ -1550,7 +1604,7 @@
       </div>
 
       <div class="footer-info">
-        <div class="footer-line">バージョン: v1.2.10</div>
+        <div class="footer-line">バージョン: v1.2.11</div>
         <div class="footer-line">保存キー: tango_kioku_app_state_v1</div>
       </div>
     </section>
@@ -1641,11 +1695,12 @@
 /* =========================================================
    1. 定数 & NGSLベース内蔵300語 (完全版・簡潔な日本語訳)
    ========================================================= */
-const APP_VERSION = "1.2.10";
+const APP_VERSION = "1.2.11";
 const STORAGE_KEY = "tango_kioku_app_state_v1";
 const PRE_RESTORE_KEY = "tango_kioku_pre_restore_v1";
 const SESSION_SIZE = 30;
 const MS_PER_DAY = 86400000;
+const WRONG_BY_DATE_RETENTION_DAYS = 30; // 日別間違い履歴の保持日数 (容量肥大化防止)
 
 const BASE_WORDS = [
   { id: "ngsl_001", en: "be", ja: "〜である", ex: "I am happy today.", exJa: "今日は嬉しいです。" },
@@ -2052,6 +2107,40 @@ function getYesterdayKey() {
   return formatDateKey(d);
 }
 
+// 保持期限より古い日別間違い履歴を整理する
+function pruneWrongByDate(mapObj) {
+  const out = {};
+  if (!isPlainObject(mapObj)) return out;
+  try {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - WRONG_BY_DATE_RETENTION_DAYS);
+    const cutoffKey = formatDateKey(cutoff);
+    for (const [k, v] of Object.entries(mapObj)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k >= cutoffKey) {
+        const cnt = toSafeInt(v);
+        if (cnt > 0) out[k] = cnt;
+      }
+    }
+  } catch (e) {
+    console.warn("pruneWrongByDate error:", e);
+  }
+  return out;
+}
+
+// 案A: 指定された単語の「昨日の間違い回数」を取得する (未記録の既存データは lastWrongDate で補完)
+function getYesterdayWrongCount(st, yesterdayKey) {
+  if (!isPlainObject(st)) return 0;
+  if (isPlainObject(st.wrongByDate)) {
+    const exact = toSafeInt(st.wrongByDate[yesterdayKey]);
+    if (exact > 0) return exact;
+  }
+  if (st.lastWrongDate === yesterdayKey) {
+    const legacyWrong = toSafeInt(st.wrong);
+    return legacyWrong > 0 ? legacyWrong : 1;
+  }
+  return 0;
+}
+
 function getDateKeyFromTimestamp(ts) {
   if (!Number.isFinite(ts) || ts <= 0) return "";
   try {
@@ -2167,7 +2256,21 @@ function normalizeState(parsed) {
       const lastWrongDate = (typeof st.lastWrongDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st.lastWrongDate))
         ? st.lastWrongDate
         : "";
-      normStats[id] = Object.assign({}, st, { correct, wrong, streak, lastSeen, mastered, lastWrongDate });
+      // 案A用: 日別の間違い回数マップと、昨日のミス復習を今日クリアした日付を正規化
+      const wrongByDate = pruneWrongByDate(st.wrongByDate);
+      const clearedYesterdayReviewDate = (typeof st.clearedYesterdayReviewDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st.clearedYesterdayReviewDate))
+        ? st.clearedYesterdayReviewDate
+        : "";
+      normStats[id] = Object.assign({}, st, {
+        correct,
+        wrong,
+        streak,
+        lastSeen,
+        mastered,
+        lastWrongDate,
+        wrongByDate,
+        clearedYesterdayReviewDate
+      });
     }
   }
   merged.wordStats = normStats;
@@ -2182,7 +2285,6 @@ function normalizeState(parsed) {
   }
   merged.dailyLog = normDaily;
 
-  // 日別の完了セット数 (練習回数) を正規化
   const normSessions = {};
   if (isPlainObject(parsed.dailySessions)) {
     for (const [key, val] of Object.entries(parsed.dailySessions)) {
@@ -2259,13 +2361,13 @@ let state = loadState();
 let currentTab = "home";
 let listTab = "weak";
 let session = {
-  filterType: "all",
+  filterType: "all", // "all" | "today_wrong" | "forgetting" | "only_wrong" | "mixed" | "yesterday_wrong"
   queue: [],
   index: 0,
   revealed: false,
   correctCount: 0,
   wrongCount: 0,
-  countedAsDone: false // セッション完了カウントの重複防止フラグ
+  countedAsDone: false
 };
 let lastExcluded = null;
 let toastTimer = null;
@@ -2309,7 +2411,6 @@ function getActiveWords() {
   return getAllWords().filter(w => !ex.has(w.id));
 }
 
-// 指定日の練習回数(完了セット数)を返す。過去データ互換のため未記録日は問題数から概算補完する
 function getDailySessionCount(dateKey) {
   const recorded = toSafeInt(state.dailySessions && state.dailySessions[dateKey]);
   if (recorded > 0) return recorded;
@@ -2320,15 +2421,26 @@ function getDailySessionCount(dateKey) {
   return 0;
 }
 
+// 出題モード別に該当単語を抽出する (すべて除外済みは対象外)
 function getFilteredWords(filterType) {
   const active = getActiveWords();
   const now = new Date();
   const todayKey = formatDateKey(now);
+  const yesterdayKey = getYesterdayKey();
 
   if (filterType === "today_wrong") {
     return active.filter(w => {
       const st = state.wordStats[w.id];
       return st && st.lastWrongDate === todayKey;
+    });
+  }
+  if (filterType === "yesterday_wrong") {
+    // 案A + 正解時消去: 昨日1回以上間違え、かつ今日まだ正解クリアしていない単語
+    return active.filter(w => {
+      const st = state.wordStats[w.id];
+      if (!st) return false;
+      if (st.clearedYesterdayReviewDate === todayKey) return false;
+      return getYesterdayWrongCount(st, yesterdayKey) > 0;
     });
   }
   if (filterType === "forgetting") {
@@ -2351,6 +2463,7 @@ function getFilteredWords(filterType) {
 
 function getFilterLabel(filterType) {
   if (filterType === "today_wrong") return "今日のミス";
+  if (filterType === "yesterday_wrong") return "昨日のミス";
   if (filterType === "forgetting") return "忘れそう";
   if (filterType === "only_wrong") return "未正解ミス";
   if (filterType === "mixed") return "正誤混在";
@@ -2524,12 +2637,12 @@ function renderHome() {
   updateReviewButtonState("btn-mode-forgetting", "count-forgetting", getFilteredWords("forgetting").length);
   updateReviewButtonState("btn-mode-only-wrong", "count-only-wrong", getFilteredWords("only_wrong").length);
   updateReviewButtonState("btn-mode-mixed", "count-mixed", getFilteredWords("mixed").length);
+  updateReviewButtonState("btn-mode-yesterday-wrong", "count-yesterday-wrong", getFilteredWords("yesterday_wrong").length);
 
   const today = getTodayKey();
   const streak = calcStreak();
   document.getElementById("stat-today").textContent = String(toDailyCount(state.dailyLog[today]));
   document.getElementById("stat-streak").textContent = `${streak}日`;
-  // 学習記録の右上バッジを「○日連続」に更新
   document.getElementById("cal-streak-badge").textContent = `${streak}日連続`;
 
   let mastered = 0;
@@ -2562,7 +2675,6 @@ function renderCalendar() {
 
     const cell = document.createElement("div");
     cell.className = "cal-cell";
-    // 案A: 完了セット数(練習回数)で色分け (0回 / 1回 / 2回 / 3回〜)
     if (sessions >= 3) cell.classList.add("lv3");
     else if (sessions === 2) cell.classList.add("lv2");
     else if (sessions === 1) cell.classList.add("lv1");
@@ -2574,7 +2686,7 @@ function renderCalendar() {
 }
 
 /* =========================================================
-   7. 学習セッション (モード別・完全ランダム抽出)
+   7. 学習セッション (モード別出題: 昨日のミスは多い順、その他は完全ランダム)
    ========================================================= */
 function shuffleArray(arr) {
   const a = arr.slice();
@@ -2594,7 +2706,20 @@ function startStudySession(filterType = "all") {
     return;
   }
 
-  const pool = shuffleArray(candidates);
+  // 先にシャッフルすることで、同順位内が毎回ランダムになる
+  let pool = shuffleArray(candidates);
+
+  // 「昨日のミス（多い順）」のみ、昨日の間違い回数降順 -> 累計間違い回数降順でソート
+  if (filterType === "yesterday_wrong") {
+    const yesterdayKey = getYesterdayKey();
+    pool.sort((a, b) => {
+      const stA = state.wordStats[a.id];
+      const stB = state.wordStats[b.id];
+      const diffY = getYesterdayWrongCount(stB, yesterdayKey) - getYesterdayWrongCount(stA, yesterdayKey);
+      if (diffY !== 0) return diffY;
+      return toSafeInt(stB && stB.wrong) - toSafeInt(stA && stA.wrong);
+    });
+  }
 
   session.filterType = filterType;
   session.queue = pool.slice(0, Math.min(SESSION_SIZE, pool.length));
@@ -2692,7 +2817,9 @@ function answerCard(isCorrect) {
     streak: toSafeInt(prev.streak),
     lastSeen: toSafeInt(prev.lastSeen),
     mastered: Boolean(prev.mastered),
-    lastWrongDate: typeof prev.lastWrongDate === "string" ? prev.lastWrongDate : ""
+    lastWrongDate: typeof prev.lastWrongDate === "string" ? prev.lastWrongDate : "",
+    wrongByDate: pruneWrongByDate(prev.wrongByDate),
+    clearedYesterdayReviewDate: typeof prev.clearedYesterdayReviewDate === "string" ? prev.clearedYesterdayReviewDate : ""
   };
 
   if (isCorrect) {
@@ -2704,12 +2831,16 @@ function answerCard(isCorrect) {
     if (st.lastWrongDate === today) {
       st.lastWrongDate = "";
     }
+    // 仕様2(消す): 今日正解した単語は「昨日のミス」リストから外す
+    st.clearedYesterdayReviewDate = today;
     session.correctCount += 1;
   } else {
     st.wrong += 1;
     st.streak = 0;
     st.mastered = false;
     st.lastWrongDate = today;
+    // 案A: 当日の間違い回数を加算して保持 (翌日「昨日のミス（多い順）」で利用)
+    st.wrongByDate[today] = toSafeInt(st.wrongByDate[today]) + 1;
     session.wrongCount += 1;
   }
   st.lastSeen = Date.now();
@@ -2774,7 +2905,6 @@ function undoLastExclude() {
 function showSessionDone() {
   const total = session.correctCount + session.wrongCount;
 
-  // 案A: 1問以上回答してセッションを完了したときに練習回数を +1 (重複防止付き)
   if (!session.countedAsDone && total > 0) {
     const today = getTodayKey();
     if (!isPlainObject(state.dailySessions)) state.dailySessions = {};
