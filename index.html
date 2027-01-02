@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1e1b4b">
-<title>Tango-kioku v1.2.9</title>
+<title>Tango-kioku v1.2.10</title>
 <style>
   /* =========================================================
      1. デザイントークン & 文字サイズ変数 (標準 / 大 / 特大)
@@ -670,7 +670,7 @@
     white-space: nowrap;
   }
 
-  /* 28日ヒートマップカレンダー */
+  /* 28日ヒートマップカレンダー (練習回数ベース) */
   .cal-head-row {
     display: flex;
     align-items: center;
@@ -721,7 +721,7 @@
   .cal-cell.lv3 { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
   .cal-cell.today { outline: 3px solid var(--crimson); outline-offset: -1px; }
 
-  /* 学習記録カレンダー凡例 (折り返し禁止) */
+  /* 学習記録カレンダー凡例 (練習回数・折り返し禁止) */
   .cal-legend {
     display: flex;
     align-items: center;
@@ -817,7 +817,6 @@
     left: 14px;
   }
 
-  /* カード右上の品詞マーク */
   .card-pos-badge {
     position: absolute;
     top: 12px;
@@ -1320,7 +1319,7 @@
       <div class="home-header">
         <div class="app-title">Tango-kioku</div>
         <div class="header-badges">
-          <span class="badge badge-indigo">v1.2.9</span>
+          <span class="badge badge-indigo">v1.2.10</span>
           <span id="home-active-count" class="badge badge-outline">300語</span>
         </div>
       </div>
@@ -1391,7 +1390,8 @@
       <div class="card">
         <div class="cal-head-row">
           <div class="section-title" style="margin-bottom:0;">学習記録</div>
-          <span class="badge badge-soft">28日間</span>
+          <!-- 連続日数を表示するバッジ -->
+          <span id="cal-streak-badge" class="badge badge-soft">0日連続</span>
         </div>
         <div class="cal-weekdays">
           <div class="cal-wd sun">日</div>
@@ -1403,12 +1403,12 @@
           <div class="cal-wd sat">土</div>
         </div>
         <div id="cal-grid" class="cal-grid"></div>
-        <!-- カレンダーの色の凡例 -->
+        <!-- カレンダーの色の凡例 (案A: 完了セット数) -->
         <div class="cal-legend" aria-label="学習記録の凡例">
-          <div class="cal-legend-item"><span class="cal-legend-box"></span><span>0問</span></div>
-          <div class="cal-legend-item"><span class="cal-legend-box lv1"></span><span>1〜14</span></div>
-          <div class="cal-legend-item"><span class="cal-legend-box lv2"></span><span>15〜29</span></div>
-          <div class="cal-legend-item"><span class="cal-legend-box lv3"></span><span>30〜</span></div>
+          <div class="cal-legend-item"><span class="cal-legend-box"></span><span>0回</span></div>
+          <div class="cal-legend-item"><span class="cal-legend-box lv1"></span><span>1回</span></div>
+          <div class="cal-legend-item"><span class="cal-legend-box lv2"></span><span>2回</span></div>
+          <div class="cal-legend-item"><span class="cal-legend-box lv3"></span><span>3回〜</span></div>
         </div>
       </div>
     </section>
@@ -1430,7 +1430,6 @@
         <!-- フラッシュカード -->
         <div id="flashcard" class="flashcard" onclick="revealAnswer()">
           <span id="card-badge" class="badge badge-soft card-badge">英語</span>
-          <!-- 品詞（動詞・名詞・形容詞・副詞等）マーク -->
           <span id="card-pos-badge" class="badge badge-pos-verb card-pos-badge hidden">動詞</span>
 
           <div class="fit-wrap" style="margin-top: 22px;">
@@ -1446,7 +1445,6 @@
             <div id="card-example-box" class="example-box">
               <div class="example-head">
                 <span class="example-label">例文</span>
-                <!-- 例文読み上げボタン (カードクリックの伝播を防止) -->
                 <button id="btn-speak-example" class="btn-ex-speak" onclick="event.stopPropagation(); speakCurrentExample();">🔊 例文</button>
               </div>
               <div id="card-ex-en" class="ex-en"></div>
@@ -1552,7 +1550,7 @@
       </div>
 
       <div class="footer-info">
-        <div class="footer-line">バージョン: v1.2.9</div>
+        <div class="footer-line">バージョン: v1.2.10</div>
         <div class="footer-line">保存キー: tango_kioku_app_state_v1</div>
       </div>
     </section>
@@ -1643,7 +1641,7 @@
 /* =========================================================
    1. 定数 & NGSLベース内蔵300語 (完全版・簡潔な日本語訳)
    ========================================================= */
-const APP_VERSION = "1.2.9";
+const APP_VERSION = "1.2.10";
 const STORAGE_KEY = "tango_kioku_app_state_v1";
 const PRE_RESTORE_KEY = "tango_kioku_pre_restore_v1";
 const SESSION_SIZE = 30;
@@ -1955,7 +1953,6 @@ const BASE_WORDS = [
 /* =========================================================
    2. タップ演出パーティクル・品詞判定・日付ユーティリティ・状態管理
    ========================================================= */
-// タップ位置から絵文字パーティクルを弾けさせる演出 (例外時は安全にスキップ)
 function spawnBurst(ev, emojis) {
   try {
     const list = Array.isArray(emojis) && emojis.length > 0 ? emojis : ["✨", "⭐"];
@@ -1992,7 +1989,6 @@ function spawnBurst(ev, emojis) {
   }
 }
 
-// ホームの出題ボタンクリック処理 (パーティクル演出後にセッション開始)
 function handleStudyButtonClick(ev, filterType, emojis) {
   const candidates = getFilteredWords(filterType);
   if (candidates.length > 0) {
@@ -2001,7 +1997,6 @@ function handleStudyButtonClick(ev, filterType, emojis) {
   startStudySession(filterType);
 }
 
-// 単語の品詞ラベルを返す (内蔵300語はID区分、CSV追加語は英単語と日本語訳から全単語を簡易判定)
 function getWordPos(word) {
   try {
     if (!word) return "";
@@ -2080,7 +2075,6 @@ function getElapsedDaysFromTimestamp(ts, nowDate) {
   }
 }
 
-// エビングハウスの忘却曲線に基づく復習間隔(日数)
 function getReviewIntervalDays(streak) {
   const s = toSafeInt(streak);
   if (s === 0) return 1;
@@ -2090,7 +2084,6 @@ function getReviewIntervalDays(streak) {
   return 30;
 }
 
-// 案A(復習専用): 学習済みかつ復習期限が到来している単語かを判定
 function isForgettingWord(st, nowDate) {
   if (!isPlainObject(st)) return false;
   const totalAnswers = toSafeInt(st.correct) + toSafeInt(st.wrong);
@@ -2107,6 +2100,7 @@ function createDefaultState() {
     excludedIds: [],
     wordStats: {},
     dailyLog: {},
+    dailySessions: {}, // 日別の完了セット数 (練習回数)
     customWords: [],
     migrations: {
       shiftedTodayWrongToYesterday_v125: true
@@ -2188,6 +2182,17 @@ function normalizeState(parsed) {
   }
   merged.dailyLog = normDaily;
 
+  // 日別の完了セット数 (練習回数) を正規化
+  const normSessions = {};
+  if (isPlainObject(parsed.dailySessions)) {
+    for (const [key, val] of Object.entries(parsed.dailySessions)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(key)) {
+        normSessions[key] = toSafeInt(val);
+      }
+    }
+  }
+  merged.dailySessions = normSessions;
+
   merged.customWords = Array.isArray(parsed.customWords)
     ? parsed.customWords.filter(w =>
         isPlainObject(w) &&
@@ -2218,7 +2223,6 @@ function normalizeState(parsed) {
   return merged;
 }
 
-// 初回移行処理: 現時点で今日間違えた記録を昨日の日付に変更する
 function runOneTimeMigrations(stObj) {
   let changed = false;
   try {
@@ -2255,12 +2259,13 @@ let state = loadState();
 let currentTab = "home";
 let listTab = "weak";
 let session = {
-  filterType: "all", // "all" | "today_wrong" | "forgetting" | "only_wrong" | "mixed"
+  filterType: "all",
   queue: [],
   index: 0,
   revealed: false,
   correctCount: 0,
-  wrongCount: 0
+  wrongCount: 0,
+  countedAsDone: false // セッション完了カウントの重複防止フラグ
 };
 let lastExcluded = null;
 let toastTimer = null;
@@ -2304,7 +2309,17 @@ function getActiveWords() {
   return getAllWords().filter(w => !ex.has(w.id));
 }
 
-// 出題モード別に該当単語を抽出する (すべて除外済みは対象外)
+// 指定日の練習回数(完了セット数)を返す。過去データ互換のため未記録日は問題数から概算補完する
+function getDailySessionCount(dateKey) {
+  const recorded = toSafeInt(state.dailySessions && state.dailySessions[dateKey]);
+  if (recorded > 0) return recorded;
+  const legacyAnswers = toDailyCount(state.dailyLog && state.dailyLog[dateKey]);
+  if (legacyAnswers > 0) {
+    return Math.ceil(legacyAnswers / SESSION_SIZE);
+  }
+  return 0;
+}
+
 function getFilteredWords(filterType) {
   const active = getActiveWords();
   const now = new Date();
@@ -2405,7 +2420,6 @@ function speakCurrentWord() {
   if (word) speakText(word.en);
 }
 
-// 現在の単語の例文を読み上げる
 function speakCurrentExample() {
   const word = session.queue[session.index];
   if (word && word.ex) {
@@ -2476,12 +2490,12 @@ function calcStreak() {
   let streak = 0;
   const d = new Date();
   const todayKey = getTodayKey();
-  if (toDailyCount(state.dailyLog[todayKey]) === 0) {
+  if (getDailySessionCount(todayKey) === 0 && toDailyCount(state.dailyLog[todayKey]) === 0) {
     d.setDate(d.getDate() - 1);
   }
   for (let i = 0; i < 365; i++) {
     const key = formatDateKey(d);
-    if (toDailyCount(state.dailyLog[key]) > 0) {
+    if (getDailySessionCount(key) > 0 || toDailyCount(state.dailyLog[key]) > 0) {
       streak++;
       d.setDate(d.getDate() - 1);
     } else {
@@ -2491,7 +2505,6 @@ function calcStreak() {
   return streak;
 }
 
-// 復習ボタンの語数表示と「0語あり(アニメ停止)」状態を更新
 function updateReviewButtonState(btnId, countId, count) {
   const countEl = document.getElementById(countId);
   const btnEl = document.getElementById(btnId);
@@ -2513,8 +2526,11 @@ function renderHome() {
   updateReviewButtonState("btn-mode-mixed", "count-mixed", getFilteredWords("mixed").length);
 
   const today = getTodayKey();
+  const streak = calcStreak();
   document.getElementById("stat-today").textContent = String(toDailyCount(state.dailyLog[today]));
-  document.getElementById("stat-streak").textContent = `${calcStreak()}日`;
+  document.getElementById("stat-streak").textContent = `${streak}日`;
+  // 学習記録の右上バッジを「○日連続」に更新
+  document.getElementById("cal-streak-badge").textContent = `${streak}日連続`;
 
   let mastered = 0;
   const ex = new Set(state.excludedIds);
@@ -2542,16 +2558,17 @@ function renderCalendar() {
     const d = new Date(startDate);
     d.setDate(startDate.getDate() + i);
     const key = formatDateKey(d);
-    const count = toDailyCount(state.dailyLog[key]);
+    const sessions = getDailySessionCount(key);
 
     const cell = document.createElement("div");
     cell.className = "cal-cell";
-    if (count >= 30) cell.classList.add("lv3");
-    else if (count >= 15) cell.classList.add("lv2");
-    else if (count >= 1) cell.classList.add("lv1");
+    // 案A: 完了セット数(練習回数)で色分け (0回 / 1回 / 2回 / 3回〜)
+    if (sessions >= 3) cell.classList.add("lv3");
+    else if (sessions === 2) cell.classList.add("lv2");
+    else if (sessions === 1) cell.classList.add("lv1");
     if (key === todayKey) cell.classList.add("today");
     cell.textContent = String(d.getDate());
-    cell.title = `${key}: ${count}問`;
+    cell.title = `${key}: ${sessions}回`;
     grid.appendChild(cell);
   }
 }
@@ -2585,6 +2602,7 @@ function startStudySession(filterType = "all") {
   session.revealed = false;
   session.correctCount = 0;
   session.wrongCount = 0;
+  session.countedAsDone = false;
 
   document.getElementById("study-mode-badge").textContent = getFilterLabel(filterType);
   document.getElementById("study-active").classList.remove("hidden");
@@ -2754,11 +2772,21 @@ function undoLastExclude() {
 }
 
 function showSessionDone() {
+  const total = session.correctCount + session.wrongCount;
+
+  // 案A: 1問以上回答してセッションを完了したときに練習回数を +1 (重複防止付き)
+  if (!session.countedAsDone && total > 0) {
+    const today = getTodayKey();
+    if (!isPlainObject(state.dailySessions)) state.dailySessions = {};
+    state.dailySessions[today] = toSafeInt(state.dailySessions[today]) + 1;
+    session.countedAsDone = true;
+    saveState();
+  }
+
   document.getElementById("study-active").classList.add("hidden");
   document.getElementById("study-done").classList.remove("hidden");
   document.getElementById("study-progress-fill").style.width = "100%";
 
-  const total = session.correctCount + session.wrongCount;
   const rate = total > 0 ? Math.round((session.correctCount / total) * 100) : 0;
 
   document.getElementById("done-title").textContent = `${getFilterLabel(session.filterType)} 完了`;
