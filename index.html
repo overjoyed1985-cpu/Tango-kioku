@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1e1b4b">
-<title>Tango-kioku v1.2.8</title>
+<title>Tango-kioku v1.2.9</title>
 <style>
   /* =========================================================
      1. デザイントークン & 文字サイズ変数 (標準 / 大 / 特大)
@@ -284,6 +284,35 @@
     box-shadow: 0 4px 14px rgba(30, 27, 75, 0.3);
   }
 
+  /* 超にぎやか 30問スタート専用スタイル */
+  .btn-start-lively {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #4f46e5 0%, #312e81 50%, #7c3aed 100%);
+    background-size: 200% 200%;
+    border-bottom: 5px solid #1e1b4b;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.38);
+    animation: livelyBgShift 4s ease infinite;
+  }
+
+  .btn-start-lively::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    left: -60%;
+    width: 45%;
+    height: 140%;
+    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+    transform: skewX(-20deg);
+    animation: livelyShimmer 2.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .btn-start-lively:active:not(:disabled) {
+    transform: translateY(3px) scale(0.98);
+    border-bottom-width: 2px;
+  }
+
   .btn-secondary {
     width: 100%;
     height: 50px;
@@ -358,57 +387,202 @@
     justify-content: center;
   }
 
-  /* 復習モード専用 2列×2段ボタン */
+  /* =========================================================
+     3-B. 超にぎやか 復習モード専用 2列×2段ボタン & アニメーション
+     ========================================================= */
   .review-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 10px;
+    gap: 10px;
+    margin-top: 12px;
   }
 
   .btn-review {
-    height: 58px;
+    position: relative;
+    overflow: hidden;
+    height: 66px;
     border-radius: var(--radius-sm);
     border: 2px solid var(--indigo-border);
-    background: var(--indigo-soft);
+    border-bottom-width: 5px;
+    background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%);
     color: var(--indigo);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    padding: 4px 4px;
+    padding: 4px 6px;
+    box-shadow: 0 3px 8px rgba(30, 27, 75, 0.12);
+  }
+
+  .btn-review:active:not(:disabled) {
+    transform: translateY(3px) scale(0.98);
+    border-bottom-width: 2px;
+  }
+
+  .btn-review-top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
   }
 
   .btn-review-title {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 900;
     line-height: 1.1;
   }
 
   .btn-review-count {
     font-size: 14px;
-    font-weight: 800;
+    font-weight: 900;
     color: var(--text-2);
     line-height: 1.1;
   }
 
+  .btn-emoji {
+    display: inline-block;
+    font-size: 20px;
+    line-height: 1;
+    will-change: transform;
+  }
+
+  .btn-start-lively .btn-emoji {
+    font-size: 24px;
+  }
+
   .btn-review.crimson-tone {
     border-color: var(--crimson-border);
-    background: var(--crimson-soft);
+    border-bottom-color: #dc2626;
+    background: linear-gradient(180deg, #fff1f2 0%, #fee2e2 100%);
     color: var(--crimson);
   }
 
   .btn-review.emerald-tone {
     border-color: var(--emerald-border);
-    background: var(--emerald-soft);
+    border-bottom-color: #059669;
+    background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
     color: var(--emerald);
   }
 
   .btn-review.amber-tone {
     border-color: var(--amber);
-    background: var(--amber-soft);
+    border-bottom-color: #d97706;
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
     color: #92400e;
+  }
+
+  /* 各ボタンの超にぎやかアニメーション (1語以上あるとき発動) */
+  .anim-rocket {
+    animation: rocketFloat 1.4s ease-in-out infinite;
+  }
+  .btn-review:not(.is-zero).crimson-tone {
+    animation: cardPulseRed 2.2s ease-in-out infinite;
+  }
+  .btn-review:not(.is-zero) .anim-fire {
+    animation: fireDance 0.9s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  .btn-review:not(.is-zero) .anim-clock {
+    animation: clockRing 1.3s ease-in-out infinite;
+    transform-origin: top center;
+  }
+  .btn-review:not(.is-zero) .anim-pencil {
+    animation: pencilHop 1.5s ease-in-out infinite;
+  }
+  .btn-review:not(.is-zero) .anim-spin {
+    animation: cycleSpin 2.6s ease-in-out infinite;
+  }
+
+  /* 0語あり仕様: 該当0語のボタンはアニメ停止＆控えめ表示 */
+  .btn-review.is-zero {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    border-bottom-color: #94a3b8 !important;
+    color: #64748b !important;
+    box-shadow: none !important;
+    animation: none !important;
+    opacity: 0.78;
+  }
+
+  .btn-review.is-zero .btn-review-count {
+    color: #64748b;
+  }
+
+  .btn-review.is-zero .btn-emoji {
+    animation: none !important;
+    filter: grayscale(0.85);
+    opacity: 0.7;
+  }
+
+  @keyframes livelyBgShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  @keyframes livelyShimmer {
+    0% { left: -60%; }
+    45%, 100% { left: 130%; }
+  }
+
+  @keyframes rocketFloat {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-4px) rotate(6deg) scale(1.1); }
+  }
+
+  @keyframes cardPulseRed {
+    0%, 100% { box-shadow: 0 3px 8px rgba(220, 38, 38, 0.16); }
+    50% { box-shadow: 0 4px 16px rgba(220, 38, 38, 0.36); }
+  }
+
+  @keyframes fireDance {
+    0%, 100% { transform: scale(1) rotate(-5deg); }
+    50% { transform: scale(1.18) rotate(6deg); }
+  }
+
+  @keyframes clockRing {
+    0%, 100% { transform: rotate(0deg); }
+    15% { transform: rotate(-16deg) scale(1.1); }
+    30% { transform: rotate(16deg) scale(1.1); }
+    45% { transform: rotate(-12deg); }
+    60% { transform: rotate(12deg); }
+    75% { transform: rotate(0deg); }
+  }
+
+  @keyframes pencilHop {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    35% { transform: translateY(-4px) rotate(-10deg); }
+    70% { transform: translateY(0) rotate(4deg); }
+  }
+
+  @keyframes cycleSpin {
+    0% { transform: rotate(0deg); }
+    45% { transform: rotate(360deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* タップ時パーティクル演出 */
+  .burst-particle {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 200;
+    font-size: 18px;
+    line-height: 1;
+    will-change: transform, opacity;
+    animation: burstFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes burstFly {
+    0% {
+      opacity: 1;
+      transform: translate(var(--sx), var(--sy)) scale(0.6) rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(var(--sx) + var(--dx)), calc(var(--sy) + var(--dy))) scale(1.25) rotate(var(--rot));
+    }
   }
 
   /* 2分割・3分割セグメント切替 */
@@ -1146,7 +1320,7 @@
       <div class="home-header">
         <div class="app-title">Tango-kioku</div>
         <div class="header-badges">
-          <span class="badge badge-indigo">v1.2.8</span>
+          <span class="badge badge-indigo">v1.2.9</span>
           <span id="home-active-count" class="badge badge-outline">300語</span>
         </div>
       </div>
@@ -1156,24 +1330,44 @@
           <button id="home-mode-en-ja" class="seg-btn active" onclick="setMode('en-ja')">英 → 日</button>
           <button id="home-mode-ja-en" class="seg-btn" onclick="setMode('ja-en')">日 → 英</button>
         </div>
-        <button class="btn-primary" onclick="startStudySession('all')">30問スタート</button>
 
-        <!-- 復習専用モード4種 (2列×2段・すべてランダム出題) -->
+        <!-- 超にぎやか 30問スタートボタン -->
+        <button id="btn-start-all" class="btn-primary btn-start-lively" onclick="handleStudyButtonClick(event, 'all', ['🚀','✨','⭐','🎉'])">
+          <span class="btn-emoji anim-rocket" aria-hidden="true">🚀</span>
+          <span>30問スタート</span>
+        </button>
+
+        <!-- 超にぎやか 復習専用モード4種 (絵文字・0語時はアニメ停止) -->
         <div class="review-grid">
-          <button class="btn-review crimson-tone" onclick="startStudySession('today_wrong')">
-            <span class="btn-review-title">今日のミス</span>
+          <button id="btn-mode-today-wrong" class="btn-review crimson-tone" onclick="handleStudyButtonClick(event, 'today_wrong', ['🔥','💥','✨'])">
+            <span class="btn-review-top">
+              <span class="btn-emoji anim-fire" aria-hidden="true">🔥</span>
+              <span class="btn-review-title">今日のミス</span>
+            </span>
             <span id="count-today-wrong" class="btn-review-count">0語</span>
           </button>
-          <button class="btn-review emerald-tone" onclick="startStudySession('forgetting')">
-            <span class="btn-review-title">忘れそう</span>
+
+          <button id="btn-mode-forgetting" class="btn-review emerald-tone" onclick="handleStudyButtonClick(event, 'forgetting', ['⏰','💡','✨'])">
+            <span class="btn-review-top">
+              <span class="btn-emoji anim-clock" aria-hidden="true">⏰</span>
+              <span class="btn-review-title">忘れそう</span>
+            </span>
             <span id="count-forgetting" class="btn-review-count">0語</span>
           </button>
-          <button class="btn-review" onclick="startStudySession('only_wrong')">
-            <span class="btn-review-title">未正解ミス</span>
+
+          <button id="btn-mode-only-wrong" class="btn-review" onclick="handleStudyButtonClick(event, 'only_wrong', ['✏️','📝','⭐'])">
+            <span class="btn-review-top">
+              <span class="btn-emoji anim-pencil" aria-hidden="true">✏️</span>
+              <span class="btn-review-title">未正解ミス</span>
+            </span>
             <span id="count-only-wrong" class="btn-review-count">0語</span>
           </button>
-          <button class="btn-review amber-tone" onclick="startStudySession('mixed')">
-            <span class="btn-review-title">正誤混在</span>
+
+          <button id="btn-mode-mixed" class="btn-review amber-tone" onclick="handleStudyButtonClick(event, 'mixed', ['🔄','⚡','✨'])">
+            <span class="btn-review-top">
+              <span class="btn-emoji anim-spin" aria-hidden="true">🔄</span>
+              <span class="btn-review-title">正誤混在</span>
+            </span>
             <span id="count-mixed" class="btn-review-count">0語</span>
           </button>
         </div>
@@ -1358,7 +1552,7 @@
       </div>
 
       <div class="footer-info">
-        <div class="footer-line">バージョン: v1.2.8</div>
+        <div class="footer-line">バージョン: v1.2.9</div>
         <div class="footer-line">保存キー: tango_kioku_app_state_v1</div>
       </div>
     </section>
@@ -1449,7 +1643,7 @@
 /* =========================================================
    1. 定数 & NGSLベース内蔵300語 (完全版・簡潔な日本語訳)
    ========================================================= */
-const APP_VERSION = "1.2.8";
+const APP_VERSION = "1.2.9";
 const STORAGE_KEY = "tango_kioku_app_state_v1";
 const PRE_RESTORE_KEY = "tango_kioku_pre_restore_v1";
 const SESSION_SIZE = 30;
@@ -1759,8 +1953,54 @@ const BASE_WORDS = [
 ];
 
 /* =========================================================
-   2. 品詞判定・日付ユーティリティ・状態管理
+   2. タップ演出パーティクル・品詞判定・日付ユーティリティ・状態管理
    ========================================================= */
+// タップ位置から絵文字パーティクルを弾けさせる演出 (例外時は安全にスキップ)
+function spawnBurst(ev, emojis) {
+  try {
+    const list = Array.isArray(emojis) && emojis.length > 0 ? emojis : ["✨", "⭐"];
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
+    if (ev && ev.currentTarget && typeof ev.currentTarget.getBoundingClientRect === "function") {
+      const rect = ev.currentTarget.getBoundingClientRect();
+      x = (typeof ev.clientX === "number" && ev.clientX > 0) ? ev.clientX : rect.left + rect.width / 2;
+      y = (typeof ev.clientY === "number" && ev.clientY > 0) ? ev.clientY : rect.top + rect.height / 2;
+    }
+
+    const count = 8;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement("span");
+      p.className = "burst-particle";
+      p.textContent = list[i % list.length];
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const dist = 36 + Math.random() * 44;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 14;
+      const rot = Math.round((Math.random() - 0.5) * 140);
+      p.style.setProperty("--sx", `${Math.round(x - 9)}px`);
+      p.style.setProperty("--sy", `${Math.round(y - 9)}px`);
+      p.style.setProperty("--dx", `${Math.round(dx)}px`);
+      p.style.setProperty("--dy", `${Math.round(dy)}px`);
+      p.style.setProperty("--rot", `${rot}deg`);
+      document.body.appendChild(p);
+      setTimeout(() => {
+        if (p && p.parentNode) p.parentNode.removeChild(p);
+      }, 700);
+    }
+  } catch (e) {
+    console.warn("spawnBurst error:", e);
+  }
+}
+
+// ホームの出題ボタンクリック処理 (パーティクル演出後にセッション開始)
+function handleStudyButtonClick(ev, filterType, emojis) {
+  const candidates = getFilteredWords(filterType);
+  if (candidates.length > 0) {
+    spawnBurst(ev, emojis);
+  }
+  startStudySession(filterType);
+}
+
 // 単語の品詞ラベルを返す (内蔵300語はID区分、CSV追加語は英単語と日本語訳から全単語を簡易判定)
 function getWordPos(word) {
   try {
@@ -1781,25 +2021,18 @@ function getWordPos(word) {
     const en = String(word.en || "").trim().toLowerCase();
     const ja = String(word.ja || "").trim();
 
-    // 1. 副詞の簡易判定 (英語の -ly 終わり、または副詞的な日本語訳)
     if (en.length > 3 && en.endsWith("ly") && !["family", "reply", "apply", "supply", "early", "daily", "lonely", "friendly"].includes(en)) {
       return "副詞";
     }
     if (/^(ついに|ほとんど|ほぼ|すでに|いつも|とても|本当に|特に|とにかく|たぶん|再び|一度|前方へ|下へ|上へ|代わりに)$/.test(ja)) {
       return "副詞";
     }
-
-    // 2. 形容詞の簡易判定 (日本語訳の語尾が い / な / 的 / の)
     if (/(い|な|的|の)$/.test(ja) && !/(ない|たい|ところ|もの|こと|思い|願い|祝い|戦い)$/.test(ja)) {
       return "形容詞";
     }
-
-    // 3. 動詞の簡易判定 (日本語訳の語尾が動詞形)
     if (/(する|る|う|く|ぐ|す|つ|ぬ|ぶ|む)$/.test(ja) && !/(ところ|もの|こと|一つ|二つ|三つ|四つ|五つ|六つ|七つ|八つ|九つ)$/.test(ja)) {
       return "動詞";
     }
-
-    // 4. 上記以外は名詞として表示
     return "名詞";
   } catch (e) {
     console.warn("getWordPos error:", e);
@@ -2258,6 +2491,14 @@ function calcStreak() {
   return streak;
 }
 
+// 復習ボタンの語数表示と「0語あり(アニメ停止)」状態を更新
+function updateReviewButtonState(btnId, countId, count) {
+  const countEl = document.getElementById(countId);
+  const btnEl = document.getElementById(btnId);
+  if (countEl) countEl.textContent = `${count}語`;
+  if (btnEl) btnEl.classList.toggle("is-zero", count === 0);
+}
+
 function renderHome() {
   const activeCount = getActiveWords().length;
   document.getElementById("home-active-count").textContent = `${activeCount}語`;
@@ -2266,10 +2507,10 @@ function renderHome() {
   document.getElementById("home-mode-en-ja").classList.toggle("active", isEnJa);
   document.getElementById("home-mode-ja-en").classList.toggle("active", !isEnJa);
 
-  document.getElementById("count-today-wrong").textContent = `${getFilteredWords("today_wrong").length}語`;
-  document.getElementById("count-forgetting").textContent = `${getFilteredWords("forgetting").length}語`;
-  document.getElementById("count-only-wrong").textContent = `${getFilteredWords("only_wrong").length}語`;
-  document.getElementById("count-mixed").textContent = `${getFilteredWords("mixed").length}語`;
+  updateReviewButtonState("btn-mode-today-wrong", "count-today-wrong", getFilteredWords("today_wrong").length);
+  updateReviewButtonState("btn-mode-forgetting", "count-forgetting", getFilteredWords("forgetting").length);
+  updateReviewButtonState("btn-mode-only-wrong", "count-only-wrong", getFilteredWords("only_wrong").length);
+  updateReviewButtonState("btn-mode-mixed", "count-mixed", getFilteredWords("mixed").length);
 
   const today = getTodayKey();
   document.getElementById("stat-today").textContent = String(toDailyCount(state.dailyLog[today]));
@@ -2370,7 +2611,6 @@ function renderCard() {
   const isEnJa = state.settings.mode === "en-ja";
   document.getElementById("card-badge").textContent = isEnJa ? "英語" : "日本語";
 
-  // 品詞（動詞・名詞・形容詞・副詞等）マークの表示更新
   const posEl = document.getElementById("card-pos-badge");
   const posLabel = getWordPos(word);
   if (posLabel) {
@@ -2384,7 +2624,6 @@ function renderCard() {
   document.getElementById("card-question").textContent = isEnJa ? word.en : word.ja;
   document.getElementById("card-answer").textContent = isEnJa ? word.ja : word.en;
 
-  // 例文と例文読み上げボタンの表示制御
   const hasEx = Boolean(word.ex && word.ex.trim());
   document.getElementById("card-ex-en").textContent = word.ex || "";
   document.getElementById("card-ex-ja").textContent = word.exJa || "";
@@ -2444,7 +2683,6 @@ function answerCard(isCorrect) {
     if (st.streak >= 2 || st.correct > st.wrong) {
       st.mastered = true;
     }
-    // 当日ミスした単語を正解した場合は「今日のミス」から外す
     if (st.lastWrongDate === today) {
       st.lastWrongDate = "";
     }
